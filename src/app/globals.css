@@ -878,13 +878,17 @@
 .market-header-inner > nav {
     margin-left: auto;
 }
-.market-header nav a {
+.market-header nav > ul > li {
+    display: flex;
+    align-items: center;
+}
+.market-header nav > ul > li > a {
     font-size: 12px;
     font-weight: 550;
     padding: 8px 0;
     color: #233542;
 }
-.market-header nav a[aria-current="page"] {
+.market-header nav > ul > li > a[aria-current="page"] {
     border-bottom: 1px solid #a78a5d;
 }
 .header-actions {

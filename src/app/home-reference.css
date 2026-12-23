@@ -112,13 +112,22 @@
 .reference-home-header nav {
     justify-self: end;
 }
-.market-header.reference-home-header nav a {
+.market-header.reference-home-header nav > ul > li {
+    display: flex;
+    align-items: center;
+}
+.market-header.reference-home-header nav > ul > li > a {
     color: #ecf1f4;
     font-size: 12px;
     font-weight: 650;
-    padding-bottom: 11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    line-height: 1;
+    padding: 10px 0;
+    border-bottom: 2px solid transparent;
 }
-.market-header.reference-home-header nav a[aria-current="page"] {
+.market-header.reference-home-header nav > ul > li > a[aria-current="page"] {
     border-color: #e4bd65;
 }
 .reference-home-header .header-list,

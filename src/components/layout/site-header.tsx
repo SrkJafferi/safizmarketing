@@ -106,23 +106,22 @@ export function SiteHeader() {
                                             aria-current={pathname.startsWith("/properties") ? "page" : undefined}
                                             href="/properties"
                                             onClick={() => setCatOpen(false)}
-                                            className="inline-flex items-center gap-1"
                                         >
                                             <span>Properties</span>
-                                            <ChevronDown size={13} className="opacity-80" />
+                                            <ChevronDown size={13} className="shrink-0 opacity-80" />
                                         </Link>
 
                                         {catOpen && (
-                                            <div className="absolute left-1/2 top-full z-50 w-[520px] -translate-x-1/2 pt-3">
+                                            <div className="absolute left-1/2 top-full z-50 w-[520px] -translate-x-1/2 pt-2">
                                                 <div className="overflow-hidden rounded-2xl border border-[#c3a77a]/35 bg-white p-3 text-[#061827] shadow-2xl">
-                                                    <div className="mb-2 flex items-center justify-between border-b border-[#061827]/10 px-2 pb-2">
+                                                    <div className="mb-2 flex items-center justify-between border-b border-[#061827]/10 px-2 pb-2.5">
                                                         <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#8b7654]">
                                                             Browse by Category & Purpose
                                                         </span>
                                                         <Link
                                                             href="/properties?purpose=airbnb"
                                                             onClick={() => setCatOpen(false)}
-                                                            className="rounded-full bg-[#c3a77a]/20 px-2.5 py-0.5 text-[10px] font-bold text-[#061827] hover:bg-[#c3a77a]"
+                                                            className="inline-flex items-center gap-1 rounded-full bg-[#c3a77a] px-3 py-1 text-[11px] font-bold !text-[#061827] transition hover:bg-[#d8c09a]"
                                                         >
                                                             Airbnb Stays →
                                                         </Link>
@@ -133,7 +132,7 @@ export function SiteHeader() {
                                                                 key={href}
                                                                 href={href}
                                                                 onClick={() => setCatOpen(false)}
-                                                                className="flex items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition hover:bg-[#f8f6f1]"
+                                                                className="flex items-start gap-2.5 rounded-xl px-2.5 py-2 text-left !text-[#061827] transition hover:bg-[#f8f6f1]"
                                                             >
                                                                 <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f4f1ea] text-[#8b7654]">
                                                                     <Icon size={15} />
