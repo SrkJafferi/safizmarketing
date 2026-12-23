@@ -30,7 +30,10 @@ export function SiteFooter() {
     const companyLinks = [
         { label: "About", href: "/about" },
         { label: "Contact", href: "/contact" },
+        { label: "Packages", href: "/packages" },
         { label: "List Your Property", href: "/list-your-property" },
+        { label: "Buyer Portal", href: "/buyer" },
+        { label: "Seller Dashboard", href: "/dashboard" },
         { label: "Privacy Policy", href: "/privacy" },
         { label: "Terms of Service", href: "/terms" },
     ];

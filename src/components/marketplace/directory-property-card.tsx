@@ -11,8 +11,15 @@ import { HomeFavorite } from "./home-favorite";
 import styles from "./properties-directory.module.css";
 
 export function DirectoryPropertyCard({ unit, purpose = "sale" }: { unit: PropertyUnit; purpose?: "sale" | "rent" }) {
-    const project = getProject(unit.projectId)!;
-    const developer = getDeveloper(project.developerId)!;
+    const project = getProject(unit.projectId) ?? {
+        id: "standalone-listings",
+        slug: "properties",
+        developerId: "rahat-associates",
+        name: unit.area ? `${unit.area}, ${unit.city || "Islamabad"}` : "SAFIZ Marketplace",
+        address: unit.address || `${unit.area || ""}, ${unit.city || "Islamabad"}`,
+        cover: unit.images?.[0] ?? { src: "/images/hero-residence.jpg", alt: unit.title || unit.unitNumber, width: 1400, height: 1000 },
+    };
+    const developer = getDeveloper(project.developerId) ?? { name: "Property Owner" };
     const detailHref = `/properties/${unit.slug}`;
     return (
         <article className={styles.card}>
@@ -21,13 +28,13 @@ export function DirectoryPropertyCard({ unit, purpose = "sale" }: { unit: Proper
                     <Image src={unit.images?.[0]?.src ?? project.cover.src} alt={unit.images?.[0]?.alt ?? project.cover.alt} fill sizes="(min-width: 1440px) 315px, 25vw" style={{ objectFit: "cover", objectPosition: "center" }} />
                 </Link>
                 <span className={styles.badge}>{unit.type === "shop-office" ? "SHOP / OFFICE" : unit.type.toUpperCase()}</span>
-                <HomeFavorite unitLabel={`${unit.unitNumber}, ${unit.floor} at ${project.name}`} />
+                <HomeFavorite propertyId={unit.id} unitLabel={`${unit.unitNumber}, ${unit.floor} at ${project.name}`} />
             </div>
             <div className={styles.cardBody}>
                 <ListingBadges unit={unit}/>
-                <h3><Link href={detailHref}>{unit.unitNumber}</Link></h3>
-                <p className={styles.unitType}>{unitTypeLabel(unit)}<span> · {unit.floor} floor</span></p>
-                <p className={styles.cardMeta}><Building2 /><Link href={`/projects/${project.slug}`}>{project.name}</Link></p>
+                <h3><Link href={detailHref}>{unit.isStandalone ? (unit.title || unit.unitNumber) : unit.unitNumber}</Link></h3>
+                <p className={styles.unitType}>{unit.isStandalone ? (unit.category || unitTypeLabel(unit)) : unitTypeLabel(unit)}<span> · {unit.floor && unit.floor !== "—" ? `${unit.floor} floor` : (unit.city || "Islamabad")}</span></p>
+                <p className={styles.cardMeta}><Building2 />{unit.isStandalone ? <span>{project.name}</span> : <Link href={`/projects/${project.slug}`}>{project.name}</Link>}</p>
                 <p className={styles.developer}>By {developer.name}</p>
                 <p className={`${styles.cardMeta} ${styles.address}`}><MapPin />{project.address}</p>
                 <p className={styles.cardMeta}><Ruler />{unitSizeLabel(unit)}</p>

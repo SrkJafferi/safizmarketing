@@ -12,23 +12,55 @@ import { ListingBadges } from "@/components/marketplace/listing-badges";
 import { unitWhatsappLink } from "@/lib/whatsapp";
 import { contact } from "@/lib/site";
 import { breadcrumbJsonLd, jsonLdScript, pageMetadata } from "@/lib/seo";
+import { PropertyDetailActions } from "@/components/marketplace/property-detail-actions";
+import { getLiveProjectBySlug, getLivePropertyBySlug } from "@/lib/db/marketplace";
+import type { Project } from "@/types/marketplace";
 import styles from "@/components/marketplace/property-detail.module.css";
+export const dynamic = "force-dynamic";
 export function generateStaticParams() { return propertyUnits.map((unit) => ({ slug: unit.slug })); }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;
-    const unit = getUnitBySlug(slug);
+    const unit = (await getLivePropertyBySlug(slug)) ?? getUnitBySlug(slug);
     if (!unit) return {};
-    const project = getProject(unit.projectId)!;
-    if (unit.projectId === "rahat-heights") return pageMetadata({ title: `Unit ${unit.unitNumber} for ${listingPurposes(unit).length > 1 ? "Sale & Rent" : "Sale"} at Rahat Heights`, description: `${unitTypeLabel(unit)}, ${unit.floor} Floor, ${unitSizeLabel(unit)} at Rahat Heights, ${project.address}. ${listingPurposes(unit).map(p => `${listingPriceLabel(unit,p)}: ${formatPkr(listingAmount(unit,p))}`).join(". ")}.${unit.furnished ? " Furnished." : ""} Enquire through SAFIZMARKETING.`, path: `/properties/${unit.slug}` });
-    return pageMetadata({ title: `${unit.unitNumber} – ${unit.floor} – ${project.name}`, description: `Explore ${unit.unitNumber}, a ${unitTypeLabel(unit)} in ${project.name}, ${project.address}.${unit.sizeSqFt != null ? ` Size: ${unitSizeLabel(unit)}.` : ""}${Number.isFinite(unit.price) && unit.price > 0 ? ` Published price: ${formatPkr(unit.price)}.` : ""} View project details and enquire through SAFIZMARKETING.`, path: `/properties/${unit.slug}` });
+    const project = (await getLiveProjectBySlug(unit.projectId)) ?? getProject(unit.projectId);
+    const location = unit.address || project?.address || `${unit.area || ""} ${unit.city || "Islamabad"}`.trim();
+    if (unit.projectId === "rahat-heights") return pageMetadata({ title: `Unit ${unit.unitNumber} for ${listingPurposes(unit).length > 1 ? "Sale & Rent" : "Sale"} at Rahat Heights`, description: `${unitTypeLabel(unit)}, ${unit.floor} Floor, ${unitSizeLabel(unit)} at Rahat Heights, ${location}. ${listingPurposes(unit).map(p => `${listingPriceLabel(unit,p)}: ${formatPkr(listingAmount(unit,p))}`).join(". ")}.${unit.furnished ? " Furnished." : ""} Enquire through SAFIZMARKETING.`, path: `/properties/${unit.slug}` });
+    return pageMetadata({ title: `${unit.title || unit.unitNumber} – ${location}`, description: `Explore ${unit.title || unit.unitNumber} in ${location}.${unit.sizeSqFt != null ? ` Size: ${unitSizeLabel(unit)}.` : ""}${Number.isFinite(unit.price) && unit.price > 0 ? ` Price: ${formatPkr(unit.price)}.` : ""} View details and message the seller on SAFIZMARKETING.`, path: `/properties/${unit.slug}` });
 }
 export default async function PropertyPage({ params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;
-    const unit = getUnitBySlug(slug);
+    const unit = (await getLivePropertyBySlug(slug)) ?? getUnitBySlug(slug);
     if (!unit) notFound();
     if (slug !== unit.slug) permanentRedirect(`/properties/${unit.slug}`);
-    const project = getProject(unit.projectId)!;
-    const developer = getDeveloper(project.developerId)!;
+    const liveProj = await getLiveProjectBySlug(unit.projectId);
+    const fallbackProject: Project = {
+        id: "standalone-listings",
+        slug: "properties",
+        developerId: "rahat-associates",
+        name: unit.area ? `${unit.area}, ${unit.city || "Islamabad"}` : "SAFIZ Marketplace",
+        city: unit.city || "Islamabad",
+        area: unit.area || "",
+        address: unit.address || `${unit.area || ""}, ${unit.city || "Islamabad"}`,
+        projectType: "Owner Listing",
+        categories: [unit.category],
+        overview: unit.description || "",
+        description: unit.description ? [unit.description] : [],
+        cover: unit.images?.[0] ?? { src: "/images/hero-residence.jpg", alt: unit.title || unit.unitNumber, width: 1400, height: 1000 },
+        gallery: unit.images ?? [],
+        floorPlans: [],
+        amenities: unit.amenities ?? [],
+        brochure: "",
+        featured: unit.featured,
+    };
+    const project = liveProj ?? getProject(unit.projectId) ?? fallbackProject;
+    const developer = getDeveloper(project.developerId) ?? {
+        id: "safiz-marketplace",
+        slug: "rahat-associates",
+        name: "SAFIZ MARKETING",
+        location: project.city,
+        overview: "Verified listing on SAFIZ MARKETING.",
+        description: [],
+    };
     const plan = listingPurpose(unit) === "sale" && unit.downPayment != null && unit.installmentAmount != null ? project.paymentPlan : undefined;
     const latestInventory = unit.projectId === "rahat-heights";
     const related = propertyUnits.filter((item) => item.id !== unit.id && item.projectId === project.id && item.type === unit.type && listingPurpose(item) === listingPurpose(unit)).slice(0, 3);
@@ -55,6 +87,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
                 {unit.notes === "Air BNB" && <p className={styles.inventoryNote}>Client sheet note: Air BNB</p>}
                 <p className={styles.availability}>{occupancyLabel(unit) ? `${occupancyLabel(unit)} · ` : ""}Contact for current availability</p>
                 {latestInventory ? listingPurposes(unit).map(purpose => <a key={purpose} className={purpose === "rent" ? styles.outlineButton : styles.primaryButton} href={unitWhatsappLink(unit,purpose)} target="_blank" rel="noopener noreferrer"><MessageCircle size={18}/>{purpose === "rent" ? "Enquire to Rent" : "Enquire to Buy"}<ArrowRight size={15}/></a>) : <><a className={styles.primaryButton} href={unitWhatsappLink(unit)} target="_blank" rel="noopener noreferrer"><MessageCircle size={18}/>Ask about this unit<ArrowRight size={15}/></a><a className={styles.outlineButton} href={unitWhatsappLink(unit)} target="_blank" rel="noopener noreferrer"><MessageCircle size={18}/>Chat on WhatsApp</a></>}
+                <PropertyDetailActions propertyId={unit.id} title={unit.title || `${unit.unitNumber} · ${project.name}`} shareUrl={`/properties/${unit.slug}`} />
                 {unit.video && <a className={styles.tourLink} href="#property-tour">Watch Property Tour<ArrowRight size={15}/></a>}
             </div>
         </div></section>

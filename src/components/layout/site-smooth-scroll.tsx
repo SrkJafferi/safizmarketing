@@ -13,31 +13,63 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import styles from "./site-smooth-scroll.module.css";
 
-const SiteScrollContext = createContext<(() => void) | null>(null);
+type ScrollCtx = {
+    scrollToTop: () => void;
+    stopScroll: () => void;
+    startScroll: () => void;
+};
+
 const nativeScrollToTop = () =>
     window.scrollTo({ top: 0, behavior: "instant" });
+
+const SiteScrollContext = createContext<ScrollCtx>({
+    scrollToTop: nativeScrollToTop,
+    stopScroll: () => {},
+    startScroll: () => {},
+});
+
 const SCROLL_DURATION = 0.85;
 const easing = (progress: number) => 1 - Math.pow(1 - progress, 3);
 
-/** No extra DOM: page content remains server-rendered inside this boundary. */
+export function isPortalPath(pathname: string | null) {
+    if (!pathname) return false;
+    return (
+        pathname.startsWith("/admin") ||
+        pathname.startsWith("/dashboard") ||
+        pathname.startsWith("/buyer")
+    );
+}
+
+/** Smooth scroll runs ONLY on public marketing pages; portals & modals use native scroll. */
 export function SiteSmoothScroll({ children }: { children: ReactNode }) {
     const pathname = usePathname();
     const lenis = useRef<Lenis | null>(null);
+    const inPortal = isPortalPath(pathname);
+
     const scrollToTop = useCallback(() => {
         if (lenis.current) lenis.current.scrollTo(0);
         else nativeScrollToTop();
     }, []);
 
+    const stopScroll = useCallback(() => {
+        lenis.current?.stop();
+    }, []);
+
+    const startScroll = useCallback(() => {
+        lenis.current?.start();
+    }, []);
+
     useEffect(() => {
+        if (inPortal) return;
+
         const root = document.documentElement;
         const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
         let restoreFocus: (() => void) | undefined;
 
-        // Let Lenis control scrolling without competing with native CSS smoothing.
         const scrollRootClass = styles.scrollRoot!;
         root.classList.add(scrollRootClass);
         const destroy = () => {
-            lenis.current?.destroy(); // Also cancels Lenis's autoRaf and ResizeObserver.
+            lenis.current?.destroy();
             lenis.current = null;
         };
         const syncMotion = () => {
@@ -51,6 +83,18 @@ export function SiteSmoothScroll({ children }: { children: ReactNode }) {
                     easing,
                     anchors: false,
                     stopInertiaOnNavigate: true,
+                    prevent: (node) => {
+                        if (!(node instanceof Element)) return false;
+                        // Always allow native wheel scrolling inside modals, dialogs, textareas, and [data-lenis-prevent]
+                        if (
+                            node.closest(
+                                '[data-lenis-prevent], [role="dialog"], dialog, textarea, .overflow-y-auto, .overflow-auto',
+                            )
+                        ) {
+                            return true;
+                        }
+                        return false;
+                    },
                 });
             }
         };
@@ -107,7 +151,6 @@ export function SiteSmoothScroll({ children }: { children: ReactNode }) {
             const target = document.getElementById(id);
             if (!target) return;
             event.preventDefault();
-            // Native history entries, with Next's history state retained for back/forward.
             if (url.hash !== location.hash)
                 window.history.pushState(window.history.state, "", url);
             lenis.current.scrollTo(target, {
@@ -130,15 +173,20 @@ export function SiteSmoothScroll({ children }: { children: ReactNode }) {
             destroy();
             root.classList.remove(scrollRootClass);
         };
-    }, [pathname]);
+    }, [pathname, inPortal]);
 
     return (
-        <SiteScrollContext.Provider value={scrollToTop}>
+        <SiteScrollContext.Provider value={{ scrollToTop, stopScroll, startScroll }}>
             {children}
         </SiteScrollContext.Provider>
     );
 }
 
 export function useSiteScrollToTop() {
-    return useContext(SiteScrollContext) ?? nativeScrollToTop;
+    return useContext(SiteScrollContext).scrollToTop;
+}
+
+export function useSiteScrollControl() {
+    const { stopScroll, startScroll } = useContext(SiteScrollContext);
+    return { stopScroll, startScroll };
 }

@@ -2,26 +2,38 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Building2, Check, Download, FileText, Home, Layers, MapPin, MessageCircle, PanelsTopLeft, Store } from "lucide-react";
-import { getDeveloper, getProject, getProjectUnits, projects } from "@/data/marketplace";
+import { getDeveloper, getProject, projects } from "@/data/marketplace";
 import { MediaGallery } from "@/components/marketplace/gallery";
 import { CurrentInventory } from "@/components/marketplace/current-inventory";
 import { Inventory } from "@/components/marketplace/inventory";
 import { RahatHeightsFeatures } from "@/components/marketplace/rahat-heights-features";
 import { projectWhatsappLink } from "@/lib/whatsapp";
 import { breadcrumbJsonLd, jsonLdScript, pageMetadata } from "@/lib/seo";
+import { PropertyDetailActions } from "@/components/marketplace/property-detail-actions";
+import { getLiveProjectBySlug, getLiveProjectUnits } from "@/lib/db/marketplace";
 import styles from "@/components/marketplace/project-detail.module.css";
+export const dynamic = "force-dynamic";
 export function generateStaticParams() { return projects.map((project) => ({ slug: project.slug })); }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
-    const project = getProject((await params).slug);
+    const slug = (await params).slug;
+    const project = (await getLiveProjectBySlug(slug)) ?? getProject(slug);
     if (!project) return {};
     const developer = getDeveloper(project.developerId);
     return pageMetadata({ title: project.name, description: `Explore ${project.name}${developer ? ` by ${developer.name}` : ""} in ${project.address}. ${project.categories.join(", ")}. View project details, published plans and enquiry options through SAFIZMARKETING.`, path: `/projects/${project.slug}` });
 }
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
-    const project = getProject((await params).slug);
+    const slug = (await params).slug;
+    const project = (await getLiveProjectBySlug(slug)) ?? getProject(slug);
     if (!project) notFound();
-    const developer = getDeveloper(project.developerId)!;
-    const units = getProjectUnits(project.id);
+    const developer = getDeveloper(project.developerId) ?? {
+        id: "safiz-marketplace",
+        slug: "rahat-associates",
+        name: "SAFIZ MARKETING",
+        location: project.city,
+        overview: "Verified developer listing on SAFIZ MARKETING.",
+        description: [],
+    };
+    const units = await getLiveProjectUnits(project.id);
     const plan = project.paymentPlan;
     const whatsapp = projectWhatsappLink(project);
     const categories = [
@@ -31,7 +43,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     ].filter((item) => project.categories.some((category) => item.match.test(category)));
     return <div className={`${styles.page} ${project.slug === "rahat-heights" ? styles.rahatPage : ""}`}>
         <section className={styles.hero}><Image src={project.cover.src} alt={project.cover.alt} fill sizes="100vw" preload className={styles.heroImage} /><div className={styles.heroShade} /><div className="rh-container"><div className={styles.heroCopy}>
-            <p className={styles.eyebrow}>{project.projectType} Project</p><h1>{project.name}</h1><p>{project.description[0]}</p><div className={styles.heroLocation}><MapPin size={16} />{project.address}</div><div className={styles.heroTags}>{project.categories.map((category) => <span key={category}>{category}</span>)}</div><div className={styles.actions}><a className={styles.goldButton} href="#inventory">Explore Inventory<ArrowRight size={15} /></a><a className={styles.lightOutlineButton} href={project.brochure} target="_blank" rel="noopener noreferrer"><FileText size={16} />Get Brochure</a></div>
+            <p className={styles.eyebrow}>{project.projectType} Project</p><h1>{project.name}</h1><p>{project.description[0]}</p><div className={styles.heroLocation}><MapPin size={16} />{project.address}</div><div className={styles.heroTags}>{project.categories.map((category) => <span key={category}>{category}</span>)}</div><div className={styles.actions}><a className={styles.goldButton} href="#inventory">Explore Inventory<ArrowRight size={15} /></a>{project.brochure && <a className={styles.lightOutlineButton} href={project.brochure} target="_blank" rel="noopener noreferrer"><FileText size={16} />Get Brochure</a>}</div><PropertyDetailActions projectId={project.id} title={project.name} shareUrl={`/projects/${project.slug}`} dark />
         </div></div><span className={styles.imageNote}>Developer concept render · indicative imagery</span></section>
         <section className={styles.facts}><div className="rh-container"><div><Building2 /><p><span>Developer</span><Link href={`/developers/${developer.slug}`}>{developer.name}</Link></p></div><div><MapPin /><p><span>Location</span><strong>{project.address}</strong></p></div><div><PanelsTopLeft /><p><span>Property Type</span><strong>{project.categories.join(" · ")}</strong></p></div><div><Layers /><p><span>Payment Plan</span><strong>{plan ? `${plan.downPercent}% Down Payment` : "Enquire for Details"}</strong>{plan && <small>{plan.count} Quarterly Installments</small>}</p></div><div><FileText /><p><span>Price List</span>{plan ? <a href={plan.source} target="_blank" rel="noopener noreferrer">Published Developer Plan</a> : <strong>Enquire for Current Pricing</strong>}</p></div></div></section>
         <section className={styles.overview} id="overview"><div className="rh-container"><div><p className={styles.eyebrow}>Project Overview</p><h2>{project.overview}</h2>{project.description.map((paragraph) => <p className={styles.copy} key={paragraph}>{paragraph}</p>)}<div className={styles.overviewFeatures}><span><MapPin />{project.city}</span><span><Building2 />{project.projectType}</span><span><Store />Commercial & Residential</span><span><FileText />Published Project Material</span></div></div><div className={styles.overviewImage}><Image src={project.cover.src} alt={project.cover.alt} fill sizes="(min-width: 1000px) 28vw, 90vw" /></div><aside className={styles.developer}><div>{developer.logo && <Image src={developer.logo.src} alt={developer.logo.alt} width={51} height={55} />}<div><p className={styles.eyebrow}>A Project By</p><h3>{developer.name}</h3></div></div><p>{developer.overview}</p><Link className={styles.navyButton} href={`/developers/${developer.slug}`}>View Developer Profile<ArrowRight size={15} /></Link></aside></div></section>

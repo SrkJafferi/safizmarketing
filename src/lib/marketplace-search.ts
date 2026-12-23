@@ -100,8 +100,14 @@ export function searchUnits(
     const result = source.filter((u) => {
         if (!supportsPurpose(u, filters.purpose)) return false;
         const amount = listingAmount(u, filters.purpose === "rent" ? "rent" : "sale");
-        const p = getProject(u.projectId)!;
-        const d = getDeveloper(p.developerId)!;
+        const p = getProject(u.projectId) ?? {
+            id: "standalone-listings",
+            name: u.title || u.area || "Marketplace",
+            city: u.city || "Islamabad",
+            area: u.area || "",
+            developerId: "owner",
+        };
+        const d = getDeveloper(p.developerId) ?? { id: "owner", name: "Property Owner" };
         const matches = (selected: string, value: string) => selected === "all" || selected.split("|").includes(value);
         if (!matches(filters.city, p.city)) return false;
         if (!matches(filters.area, p.area)) return false;

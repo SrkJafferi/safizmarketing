@@ -76,3 +76,6 @@
 @media(max-width:750px) { .head { display: block; } .head > p { margin-top: 20px; } .controls { grid-template-columns: 1fr 1fr; } .tabs button { padding: 10px 12px; gap:8px; } }
 @media(max-width:600px) { .cards { grid-template-columns: 1fr; } .cardBody { padding: 19px 17px 22px; } }
 @media(prefers-reduced-motion:reduce) { .image img { transition: none; } }
+
+/* Shared property title typography. */
+.unit h3 { font-family: var(--font-manrope), 'Manrope', sans-serif; font-size: 24px; font-weight: 700; }

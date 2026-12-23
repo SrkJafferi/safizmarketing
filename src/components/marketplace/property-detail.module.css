@@ -104,3 +104,6 @@
 .purposeBadges span { background: #f6eddc; color: #927032; padding: 5px 8px; font-size: 11px; font-weight: 800; letter-spacing: .6px; border-radius: 4px; }
 .inventoryNote { font-size: 11px; line-height: 1.7; color: #657985; margin-bottom: 24px; }
 .inventoryNote a { color: #947132; text-decoration: underline; }
+
+/* Shared property title typography. */
+.summary h1, .relatedBody h3 { font-family: var(--font-manrope), 'Manrope', sans-serif; font-size: 24px; font-weight: 700; }

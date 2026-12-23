@@ -1,0 +1,31 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth";
+import { ProjectEditorPageClient } from "@/components/portal/project-editor-page-client";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminNewProjectPage() {
+    const user = await getCurrentUser();
+    const supabase = await createClient();
+    const { data: developers } = await supabase.from("developers").select("id, name").order("name");
+
+    return (
+        <div className="space-y-4">
+            <Link
+                href="/admin/projects"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#68727a] hover:text-[#061827]"
+            >
+                <ArrowLeft size={14} /> Back to Projects
+            </Link>
+            <h2 className="text-2xl font-semibold text-[#061827]">Create New Project</h2>
+            <ProjectEditorPageClient
+                userId={user!.id}
+                developers={(developers ?? []) as { id: string; name: string }[]}
+                isAdmin
+                backHref="/admin/projects"
+            />
+        </div>
+    );
+}

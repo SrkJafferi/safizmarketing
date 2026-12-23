@@ -1564,3 +1564,6 @@ button:not(.rh-search-submit),
 @media (max-width: 600px) {
     .rh-search-tabs > button, .rh-search-tabs > a { min-width: 0; flex: 1; padding-inline: 18px; }
 }
+
+/* Shared property title typography. */
+.rh-property-body h3 { font-family: var(--font-manrope), 'Manrope', sans-serif; font-size: 24px; font-weight: 700; }

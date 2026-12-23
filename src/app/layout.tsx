@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Manrope } from "next/font/google";
 
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
-import { WhatsappFloat } from "@/components/layout/whatsapp-float";
+import { PublicChromeShell } from "@/components/layout/public-chrome";
 import { SiteSmoothScroll } from "@/components/layout/site-smooth-scroll";
+import { AuthProvider } from "@/components/providers/auth-provider";
 import { organisationJsonLd, pageMetadata, websiteJsonLd } from "@/lib/seo";
 import { isPreviewDeployment, seoSite, site } from "@/lib/site";
 import "./globals.css";
@@ -67,14 +66,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                     Skip to content
                 </a>
 
-                <SiteSmoothScroll>
-                    <SiteHeader />
-                    <main id="main" className="flex-1">
-                        {children}
-                    </main>
-                    <SiteFooter />
-                    <WhatsappFloat />
-                </SiteSmoothScroll>
+                <AuthProvider>
+                    <SiteSmoothScroll>
+                        <PublicChromeShell>{children}</PublicChromeShell>
+                    </SiteSmoothScroll>
+                </AuthProvider>
 
                 <script
                     type="application/ld+json"

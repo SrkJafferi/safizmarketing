@@ -29,7 +29,7 @@ export function CurrentInventoryCard({ unit, purpose }: { unit: PropertyUnit; pu
     return <article className={styles.card} aria-labelledby={headingId}>
         <div className={styles.image}>
             <Link href={detailHref} aria-label={`View Unit ${unit.unitNumber}`}><Image src={image.src} alt={image.alt} fill sizes="(min-width: 1000px) 22vw, (min-width: 600px) 44vw, 90vw" className="object-cover" /></Link>
-            <HomeFavorite unitLabel={`Unit ${unit.unitNumber} at ${project.name}`} />
+            <HomeFavorite propertyId={unit.id} unitLabel={`Unit ${unit.unitNumber} at ${project.name}`} />
             <button type="button" className={`${styles.photoArrow} ${styles.previous}`} disabled={photos.length < 2} onClick={() => move(-1)} aria-label={`Previous photo of Unit ${unit.unitNumber}`}><ChevronLeft size={20}/></button>
             <button type="button" className={`${styles.photoArrow} ${styles.next}`} disabled={photos.length < 2} onClick={() => move(1)} aria-label={`Next photo of Unit ${unit.unitNumber}`}><ChevronRight size={20}/></button>
             <span className={styles.photoCount}><Images size={15}/>{unit.actualUnitMedia ? `${photos.length} ${photos.length === 1 ? "Photo" : "Photos"}` : "Project image"}</span>

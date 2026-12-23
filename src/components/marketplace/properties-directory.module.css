@@ -135,3 +135,6 @@
 .purposeTabs button { padding: 10px; background: #faf8f4; border: 1px solid #e4dfd5; color: #20394a; font-size: 13px; font-weight: 700; }
 .purposeTabs button[aria-pressed="true"] { background: #041b2b; color: white; border-color: #041b2b; }
 .listingPurpose { font-size: 10px; font-weight: 700; color: #a77828; margin-bottom: 8px; }
+
+/* Shared property title typography. */
+.cardBody h3, .listView .cardBody h3 { font-family: var(--font-manrope), 'Manrope', sans-serif; font-size: 24px; font-weight: 700; }

@@ -8,8 +8,10 @@ import { parseSearch, searchUnits } from "@/lib/marketplace-search";
 import { supportsPurpose } from "@/lib/listings";
 import { genericWhatsappLink } from "@/lib/whatsapp";
 import { pageMetadata } from "@/lib/seo";
+import { getLiveProperties } from "@/lib/db/marketplace";
 import styles from "@/components/marketplace/properties-directory.module.css";
 
+export const dynamic = "force-dynamic";
 export const metadata = pageMetadata({ title: "Properties for Sale & Rent in Islamabad", description: "Explore residential and commercial properties, apartments, shops, offices and investment opportunities listed through SAFIZMARKETING.", path: "/properties" });
 const PAGE_SIZE = 9;
 const benefits = [
@@ -23,7 +25,9 @@ export default async function PropertiesPage({ searchParams }: {
 }) {
     const params = await searchParams;
     const filters = parseSearch(params);
-    const results = searchUnits(filters);
+    const liveUnits = await getLiveProperties();
+    const standaloneUnits = liveUnits.filter((u) => u.isStandalone);
+    const results = searchUnits(filters, [...standaloneUnits, ...propertyUnits]);
     const view = params.view === "list" ? "list" : "grid";
     const query = new URLSearchParams();
     for (const [key, value] of Object.entries(filters))

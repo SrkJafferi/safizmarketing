@@ -57,7 +57,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
                             <div className={styles.photo}>
                                 <Link href={`/projects/${project.slug}`} aria-label={`Explore ${project.name}`}><Image src={project.cover.src} alt={project.cover.alt} fill sizes="(min-width: 1000px) 29vw, 90vw" className="object-cover" /></Link>
                                 <span className={styles.badge}>{project.featured ? "Featured" : project.projectType}</span>
-                                <HomeFavorite unitLabel={project.name} />
+                                <HomeFavorite projectId={project.id} unitLabel={project.name} />
                                 <span className={styles.imageNote}>Developer concept render</span>
                             </div>
                             <div className={styles.cardBody}>

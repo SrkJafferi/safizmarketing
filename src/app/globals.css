@@ -2991,3 +2991,8 @@ input[type="submit"],
 input[type="reset"] {
     font-size: 13px !important;
 }
+
+.unit-title h3 { font-family: var(--font-manrope), 'Manrope', sans-serif; font-size: 24px; font-weight: 700; }
+
+/* Keep plan previews large across page-specific and responsive layouts. */
+.plan-gallery .gallery-thumb { height: 460px !important; }
