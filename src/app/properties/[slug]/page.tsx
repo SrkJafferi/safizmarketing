@@ -36,7 +36,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
     const fallbackProject: Project = {
         id: "standalone-listings",
         slug: "properties",
-        developerId: "rahat-associates",
+        developerId: "owner",
         name: unit.area ? `${unit.area}, ${unit.city || "Islamabad"}` : "SAFIZ Marketplace",
         city: unit.city || "Islamabad",
         area: unit.area || "",

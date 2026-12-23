@@ -14,7 +14,7 @@ export function DirectoryPropertyCard({ unit, purpose = "sale" }: { unit: Proper
     const project = getProject(unit.projectId) ?? {
         id: "standalone-listings",
         slug: "properties",
-        developerId: "rahat-associates",
+        developerId: "owner",
         name: unit.area ? `${unit.area}, ${unit.city || "Islamabad"}` : "SAFIZ Marketplace",
         address: unit.address || `${unit.area || ""}, ${unit.city || "Islamabad"}`,
         cover: unit.images?.[0] ?? { src: "/images/hero-residence.jpg", alt: unit.title || unit.unitNumber, width: 1400, height: 1000 },
