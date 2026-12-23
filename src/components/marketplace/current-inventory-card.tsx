@@ -44,8 +44,8 @@ export function CurrentInventoryCard({ unit, purpose }: { unit: PropertyUnit; pu
         <div className={styles.cardBody}>
             <div className={styles.unit}>
                 <div className={styles.cardBadges}><ListingBadges unit={unit}/></div>
-                <h3 id={headingId}><Link href={detailHref}>Unit {unit.unitNumber}</Link></h3>
-                <p className={styles.type}>{unitTypeLabel(unit)}</p>
+                <h3 id={headingId}><Link href={detailHref}>{unit.isStandalone ? (unit.title || unit.unitNumber) : `Unit ${unit.unitNumber}`}</Link></h3>
+                <p className={styles.type}>{unit.isStandalone ? (unit.category || unitTypeLabel(unit)) : unitTypeLabel(unit)}</p>
                 <div className={styles.facts}>
                     <span>{unit.bedrooms ? <BedDouble/> : <Store/>}<span>{unit.bedrooms ? `${unit.bedrooms} Bed` : "Shop"}</span></span>
                     <span><Building2/><span>{floors[unit.floor] ?? `${unit.floor} Floor`}</span></span>

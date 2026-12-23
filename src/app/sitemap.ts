@@ -1,12 +1,27 @@
 import type { MetadataRoute } from "next";
-import { developers, projects, propertyUnits } from "@/data/marketplace";
+import { developers, projects as staticProjects, propertyUnits as staticUnits } from "@/data/marketplace";
+import { getLiveProjects, getLiveProperties } from "@/lib/db/marketplace";
 import { site } from "@/lib/site";
-export default function sitemap(): MetadataRoute.Sitemap {
+
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+    const [liveProjects, liveProperties] = await Promise.all([
+        getLiveProjects().catch(() => staticProjects),
+        getLiveProperties().catch(() => staticUnits),
+    ]);
+
+    const projects = liveProjects.length ? liveProjects : staticProjects;
+    const propertyUnits = liveProperties.length ? liveProperties : staticUnits;
+
     const routes = [
         "",
         "/properties",
+        "/properties?purpose=airbnb",
+        "/properties?purpose=rent",
         "/projects",
         "/developers",
+        "/packages",
         "/calculator",
         "/list-your-property",
         "/about",
@@ -17,9 +32,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ...developers.map((d) => `/developers/${d.slug}`),
         ...propertyUnits.map((u) => `/properties/${u.slug}`),
     ];
-    // This metadata route is prerendered: its timestamp records this published build.
+
     const lastModified = new Date();
-    return routes.map((path) => ({
+    return Array.from(new Set(routes)).map((path) => ({
         url: new URL(path || "/", site.url).href,
         lastModified,
         changeFrequency: ["/privacy", "/terms"].includes(path) ? "yearly" : "weekly",

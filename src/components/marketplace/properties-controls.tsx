@@ -12,6 +12,7 @@ export type FilterOption = { value: string; label: string; count: number };
 export type DirectoryOptions = {
     cities: FilterOption[];
     areas: FilterOption[];
+    categories: FilterOption[];
     types: FilterOption[];
     projects: FilterOption[];
     developers: FilterOption[];
@@ -89,10 +90,40 @@ export function PropertiesControls({ filters, options, total, view, children }: 
             <div className={styles.listingLayout} id="property-listings">
                 <aside className={styles.sidebar} aria-label="Property filters">
                     <div className={styles.sidebarHead}><h2>Filters</h2><Link href="/properties#property-listings">Clear All</Link></div>
-                    <div className={styles.purposeTabs} aria-label="Listing purpose">
-                        {[{value: "sale", label: "Buy"}, {value: "rent", label: "Rent"}].map(item => <button type="button" key={item.value} aria-pressed={filters.purpose === item.value} onClick={() => apply({...draft, purpose: item.value, price: "any", minPrice: "", maxPrice: ""})}>{item.label}</button>)}
+                    <div className={styles.purposeTabs} aria-label="Listing purpose" style={{ flexWrap: "wrap", gap: "6px" }}>
+                        {[
+                            { value: "sale", label: "Buy" },
+                            { value: "rent", label: "Rent" },
+                            { value: "airbnb", label: "Airbnb" },
+                            { value: "all", label: "All" },
+                        ].map((item) => (
+                            <button
+                                type="button"
+                                key={item.value}
+                                aria-pressed={filters.purpose === item.value}
+                                onClick={() =>
+                                    apply({
+                                        ...draft,
+                                        purpose: item.value,
+                                        price: "any",
+                                        minPrice: "",
+                                        maxPrice: "",
+                                    })
+                                }
+                            >
+                                {item.label}
+                            </button>
+                        ))}
                     </div>
                     <label className={styles.keyword}><span>Keyword / Unit</span><input className={styles.filterSearch} value={draft.q} maxLength={100} placeholder="Unit, project or neighbourhood" onChange={(e) => change("q", e.target.value)} /></label>
+                    <details className={styles.filterGroup} open>
+                        <summary>Category<ChevronDown size={13} /></summary>
+                        <label className={styles.checkRow}>
+                            <input type="checkbox" checked={draft.category === "all"} onChange={() => change("category", "all")} />
+                            <span>All Categories</span>
+                        </label>
+                        {options.categories.map((o) => checkbox("category", o))}
+                    </details>
                     <details className={styles.filterGroup} open>
                         <summary>Location<ChevronDown size={13} /></summary>
                         <input className={styles.filterSearch} aria-label="Search location options" placeholder="Search location…" value={locationQuery} onChange={(e) => setLocationQuery(e.target.value)} />

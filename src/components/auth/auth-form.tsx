@@ -19,7 +19,7 @@ export function AuthForm({
     compact?: boolean;
 }) {
     const router = useRouter();
-    const [mode, setMode] = useState<"login" | "signup">(initialMode);
+    const [mode, setMode] = useState<"login" | "signup" | "forgot">(initialMode);
     const [role, setRole] = useState<"buyer" | "seller">(defaultRole);
     const [fullName, setFullName] = useState("");
     const [phone, setPhone] = useState("");
@@ -39,6 +39,23 @@ export function AuthForm({
 
         try {
             const supabase = createClient();
+
+            if (mode === "forgot") {
+                const { error: resetError } = await supabase.auth.resetPasswordForEmail(
+                    email.trim(),
+                    {
+                        redirectTo: `${window.location.origin}/auth/callback?next=/auth/reset-password`,
+                    },
+                );
+                if (resetError) {
+                    setError(resetError.message);
+                    return;
+                }
+                setMessage(
+                    "Password reset link sent! Please check your email inbox to set a new password.",
+                );
+                return;
+            }
 
             if (mode === "login") {
                 const { error: signInError } = await supabase.auth.signInWithPassword({
@@ -248,30 +265,54 @@ export function AuthForm({
                     />
                 </div>
 
-                <div>
-                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#68727a]">
-                        Password *
-                    </label>
-                    <div className="relative">
-                        <input
-                            required
-                            minLength={6}
-                            type={showPassword ? "text" : "password"}
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            placeholder="Minimum 6 characters"
-                            className="w-full rounded-lg border border-[#061827]/20 bg-white px-3.5 py-2.5 pr-10 text-sm text-[#061827] outline-none focus:border-[#c3a77a]"
-                        />
-                        <button
-                            type="button"
-                            onClick={() => setShowPassword((v) => !v)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#68727a] hover:text-[#061827]"
-                            aria-label="Toggle password visibility"
-                        >
-                            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                        </button>
+                {mode !== "forgot" && (
+                    <div>
+                        <div className="mb-1.5 flex items-center justify-between">
+                            <label className="block text-xs font-semibold uppercase tracking-wider text-[#68727a]">
+                                Password *
+                            </label>
+                            {mode === "login" && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setMode("forgot");
+                                        setError(null);
+                                        setMessage(null);
+                                    }}
+                                    className="text-xs font-semibold text-[#8b7654] hover:underline"
+                                >
+                                    Forgot password?
+                                </button>
+                            )}
+                        </div>
+                        <div className="relative">
+                            <input
+                                required
+                                minLength={6}
+                                type={showPassword ? "text" : "password"}
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                placeholder="Minimum 6 characters"
+                                className="w-full rounded-lg border border-[#061827]/20 bg-white px-3.5 py-2.5 pr-10 text-sm text-[#061827] outline-none focus:border-[#c3a77a]"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword((v) => !v)}
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#68727a] hover:text-[#061827]"
+                                aria-label="Toggle password visibility"
+                            >
+                                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                            </button>
+                        </div>
                     </div>
-                </div>
+                )}
+
+                {mode === "forgot" && (
+                    <p className="text-xs text-[#68727a]">
+                        Enter your registered email address and we will send you a secure password
+                        reset link.
+                    </p>
+                )}
 
                 {error && (
                     <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
@@ -291,8 +332,25 @@ export function AuthForm({
                     className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#c3a77a] px-5 py-3 text-sm font-bold text-[#061827] transition hover:bg-[#d8c09a] disabled:opacity-60"
                 >
                     {busy && <Loader2 size={16} className="animate-spin" />}
-                    {mode === "login" ? "Login to SAFIZ MARKETING" : "Create Free Account"}
+                    {mode === "forgot"
+                        ? "Send Password Reset Link"
+                        : mode === "login"
+                          ? "Login to SAFIZ MARKETING"
+                          : "Create Free Account"}
                 </button>
+                {mode === "forgot" && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setMode("login");
+                            setError(null);
+                            setMessage(null);
+                        }}
+                        className="w-full text-center text-xs font-semibold text-[#061827]/70 hover:text-[#061827]"
+                    >
+                        ← Back to Login
+                    </button>
+                )}
             </form>
         </div>
     );

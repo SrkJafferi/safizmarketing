@@ -1,14 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Building2, ChevronLeft, ChevronRight, Diamond, Handshake, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
-import { developers, projects } from "@/data/marketplace";
+import { developers, projects as staticProjects } from "@/data/marketplace";
 import { HomeFavorite } from "@/components/marketplace/home-favorite";
 import { ProjectsControls, type ProjectFilters } from "@/components/marketplace/projects-controls";
 import { genericWhatsappLink } from "@/lib/whatsapp";
 import { pageMetadata } from "@/lib/seo";
+import { getLiveProjects } from "@/lib/db/marketplace";
 import directory from "@/components/marketplace/properties-directory.module.css";
 import styles from "@/components/marketplace/projects-directory.module.css";
 
+export const dynamic = "force-dynamic";
 export const metadata = pageMetadata({ title: "Real Estate Projects in Islamabad", description: "Explore real estate projects from developers listed on SAFIZMARKETING, including residential, commercial and mixed-use opportunities.", path: "/projects" });
 const benefits = [
     { icon: Diamond, title: "Prime Locations", copy: "Islamabad & Beyond" },
@@ -18,6 +20,8 @@ const benefits = [
 ];
 export default async function ProjectsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
     const params = await searchParams;
+    const liveProjects = await getLiveProjects();
+    const projects = liveProjects.length ? liveProjects : staticProjects;
     const valid = (key: string, values: string[], fallback = "all") => typeof params[key] === "string" && values.includes(params[key]) ? params[key] : fallback;
     const cities = Array.from(new Set(projects.map((project) => project.city)));
     const filters: ProjectFilters = {
@@ -52,7 +56,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
             <ProjectsControls key={JSON.stringify(filters)} filters={filters} cities={cities.map((city) => ({ value: city, label: city }))} developers={developers.map((developer) => ({ value: developer.id, label: developer.name }))} total={results.length}>
                 {results.length ? <>
                     <div className={styles.grid}>{results.map((project) => {
-                        const developer = developers.find((item) => item.id === project.developerId)!;
+                        const developer = developers.find((item) => item.id === project.developerId) ?? { slug: "rahat-associates", name: "SAFIZ MARKETING" };
                         return <article className={styles.card} key={project.id}>
                             <div className={styles.photo}>
                                 <Link href={`/projects/${project.slug}`} aria-label={`Explore ${project.name}`}><Image src={project.cover.src} alt={project.cover.alt} fill sizes="(min-width: 1000px) 29vw, 90vw" className="object-cover" /></Link>

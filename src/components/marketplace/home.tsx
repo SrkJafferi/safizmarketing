@@ -17,9 +17,10 @@ import {
 } from "lucide-react";
 import {
     developers,
-    projects,
-    propertyUnits,
+    projects as staticProjects,
+    propertyUnits as staticUnits,
 } from "@/data/marketplace";
+import type { Project, PropertyUnit } from "@/types/marketplace";
 import { genericWhatsappLink } from "@/lib/whatsapp";
 import { contact, site } from "@/lib/site";
 import { HomePlanning } from "./home-planning";
@@ -51,16 +52,17 @@ const categories = [
     {
         icon: Building2,
         title: "Apartments",
-        href: "/properties?type=apartment",
+        href: "/properties?category=apartment",
     },
-    { icon: Store, title: "Shops", href: "/properties?type=shop" },
-    { icon: Building, title: "Offices", href: "/properties?type=office" },
-    { icon: Grid2X2, title: "Plots", href: "/properties?q=plot" },
     {
         icon: Landmark,
-        title: "Commercial",
-        href: "/properties?type=commercial",
+        title: "Airbnb Stays",
+        href: "/properties?purpose=airbnb",
     },
+    { icon: Building, title: "Houses", href: "/properties?category=house" },
+    { icon: Store, title: "Shops", href: "/properties?category=shop" },
+    { icon: Building, title: "Offices", href: "/properties?category=office" },
+    { icon: Grid2X2, title: "Plots", href: "/properties?category=plot" },
 ];
 const locations = [
     {
@@ -88,15 +90,40 @@ const locations = [
         href: "/properties?city=Kharian",
     },
 ];
-export function MarketplaceHome() {
+export function MarketplaceHome({
+    liveProjects,
+    liveProperties,
+}: {
+    liveProjects?: Project[];
+    liveProperties?: PropertyUnit[];
+}) {
+    const projects = liveProjects?.length ? liveProjects : staticProjects;
+    const propertyUnits = liveProperties?.length ? liveProperties : staticUnits;
+    const standaloneFirst = propertyUnits.filter((unit) => unit.isStandalone);
     const developer = developers[0];
-    const selected = ["203", "301", "304", "401"].map(number =>
-        propertyUnits.find(unit => unit.projectId === "rahat-heights" && unit.unitNumber === number)!,
-    );
+    const selected = ["203", "301", "304", "401"]
+        .map((number) =>
+            propertyUnits.find(
+                (unit) => unit.projectId === "rahat-heights" && unit.unitNumber === number,
+            ),
+        )
+        .filter((u): u is PropertyUnit => Boolean(u));
     const carouselUnits = [
+        ...standaloneFirst,
         ...selected,
-        ...propertyUnits.filter((unit) => !selected.some((item) => item.id === unit.id)),
-    ].slice(0, 10);
+        ...propertyUnits.filter(
+            (unit) =>
+                !standaloneFirst.some((item) => item.id === unit.id) &&
+                !selected.some((item) => item.id === unit.id),
+        ),
+    ].slice(0, 12);
+    const liveCities = Array.from(
+        new Set([
+            ...projects.map((p) => p.city),
+            ...propertyUnits.map((u) => u.city).filter((c): c is string => Boolean(c)),
+        ]),
+    );
+    const homeProjectOptions = projects.map((p) => ({ id: p.id, name: p.name }));
     return (
         <div className="reference-home">
             <section className="rh-hero">
@@ -118,7 +145,7 @@ export function MarketplaceHome() {
                             and owners across Islamabad and beyond.
                         </p>
                     </div>
-                    <HomeSearch />
+                    <HomeSearch cities={liveCities} projectOptions={homeProjectOptions} />
                     <div className="rh-hero-benefits">
                         {benefits.map((b) => (
                             <div key={b.title}>

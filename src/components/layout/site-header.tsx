@@ -3,18 +3,40 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
+    Building2,
+    ChevronDown,
+    Crown,
     Heart,
+    Home,
+    KeyRound,
+    Landmark,
     LayoutDashboard,
     LogOut,
+    Map,
     Menu,
     PlusCircle,
     Shield,
+    Sparkles,
+    Store,
     User,
     X,
 } from "lucide-react";
 import { BrandLogoLink } from "@/components/layout/brand-logo";
 import { useAuth } from "@/components/providers/auth-provider";
 import { primaryNav } from "@/lib/site";
+
+const PROPERTY_MENU_ITEMS = [
+    { label: "All Properties", href: "/properties?purpose=all", icon: Building2, desc: "Browse every listing" },
+    { label: "For Sale", href: "/properties?purpose=sale", icon: Home, desc: "Buy homes & commercial" },
+    { label: "For Rent", href: "/properties?purpose=rent", icon: KeyRound, desc: "Monthly rentals" },
+    { label: "Airbnb / Short-Term", href: "/properties?purpose=airbnb", icon: Sparkles, desc: "Daily & vacation stays" },
+    { label: "Houses & Villas", href: "/properties?category=house|villa", icon: Home, desc: "Independent homes" },
+    { label: "Apartments", href: "/properties?category=apartment", icon: Building2, desc: "Flats & tower units" },
+    { label: "Penthouses", href: "/properties?category=penthouse", icon: Crown, desc: "Luxury sky residences" },
+    { label: "Plots & Land", href: "/properties?category=plot", icon: Map, desc: "Residential & commercial" },
+    { label: "Shops & Offices", href: "/properties?type=commercial", icon: Store, desc: "Retail & workspaces" },
+    { label: "Commercial Plazas", href: "/properties?category=commercial", icon: Landmark, desc: "Buildings & showrooms" },
+];
 
 export function SiteHeader() {
     const pathname = usePathname();
@@ -32,6 +54,7 @@ export function SiteHeader() {
         pathname === "/auth";
     const [open, setOpen] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
+    const [catOpen, setCatOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const trigger = useRef<HTMLButtonElement>(null);
     const dialog = useRef<HTMLDialogElement>(null);
@@ -70,24 +93,87 @@ export function SiteHeader() {
                 <BrandLogoLink variant={useHomeHeader ? "reverse" : "default"} />
                 <nav aria-label="Primary navigation">
                     <ul>
-                        {primaryNav.map((item) => (
-                            <li key={item.href}>
-                                <Link
-                                    aria-current={
-                                        (
-                                            item.href === "/"
-                                                ? pathname === "/"
-                                                : pathname.startsWith(item.href)
-                                        )
-                                            ? "page"
-                                            : undefined
-                                    }
-                                    href={item.href}
-                                >
-                                    {item.label}
-                                </Link>
-                            </li>
-                        ))}
+                        {primaryNav.map((item) => {
+                            if (item.href === "/properties") {
+                                return (
+                                    <li
+                                        key={item.href}
+                                        className="relative"
+                                        onMouseEnter={() => setCatOpen(true)}
+                                        onMouseLeave={() => setCatOpen(false)}
+                                    >
+                                        <Link
+                                            aria-current={pathname.startsWith("/properties") ? "page" : undefined}
+                                            href="/properties"
+                                            onClick={() => setCatOpen(false)}
+                                            className="inline-flex items-center gap-1"
+                                        >
+                                            <span>Properties</span>
+                                            <ChevronDown size={13} className="opacity-80" />
+                                        </Link>
+
+                                        {catOpen && (
+                                            <div className="absolute left-1/2 top-full z-50 w-[520px] -translate-x-1/2 pt-3">
+                                                <div className="overflow-hidden rounded-2xl border border-[#c3a77a]/35 bg-white p-3 text-[#061827] shadow-2xl">
+                                                    <div className="mb-2 flex items-center justify-between border-b border-[#061827]/10 px-2 pb-2">
+                                                        <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#8b7654]">
+                                                            Browse by Category & Purpose
+                                                        </span>
+                                                        <Link
+                                                            href="/properties?purpose=airbnb"
+                                                            onClick={() => setCatOpen(false)}
+                                                            className="rounded-full bg-[#c3a77a]/20 px-2.5 py-0.5 text-[10px] font-bold text-[#061827] hover:bg-[#c3a77a]"
+                                                        >
+                                                            Airbnb Stays →
+                                                        </Link>
+                                                    </div>
+                                                    <div className="grid grid-cols-2 gap-1">
+                                                        {PROPERTY_MENU_ITEMS.map(({ label, href, icon: Icon, desc }) => (
+                                                            <Link
+                                                                key={href}
+                                                                href={href}
+                                                                onClick={() => setCatOpen(false)}
+                                                                className="flex items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition hover:bg-[#f8f6f1]"
+                                                            >
+                                                                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f4f1ea] text-[#8b7654]">
+                                                                    <Icon size={15} />
+                                                                </span>
+                                                                <span className="min-w-0">
+                                                                    <span className="block text-xs font-bold text-[#061827]">
+                                                                        {label}
+                                                                    </span>
+                                                                    <span className="block text-[10px] text-[#68727a]">
+                                                                        {desc}
+                                                                    </span>
+                                                                </span>
+                                                            </Link>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </li>
+                                );
+                            }
+                            return (
+                                <li key={item.href}>
+                                    <Link
+                                        aria-current={
+                                            (
+                                                item.href === "/"
+                                                    ? pathname === "/"
+                                                    : pathname.startsWith(item.href)
+                                            )
+                                                ? "page"
+                                                : undefined
+                                        }
+                                        href={item.href}
+                                    >
+                                        {item.label}
+                                    </Link>
+                                </li>
+                            );
+                        })}
                     </ul>
                 </nav>
                 <div className="header-actions" style={{ gap: "10px" }}>
@@ -227,6 +313,32 @@ export function SiteHeader() {
                         </Link>
                     ))}
                 </nav>
+                <div className="my-4 border-y border-[#061827]/10 py-3">
+                    <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#8b7654]">
+                        Property Categories
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                        {[
+                            { label: "Airbnb Stays", href: "/properties?purpose=airbnb" },
+                            { label: "Houses", href: "/properties?category=house" },
+                            { label: "Apartments", href: "/properties?category=apartment" },
+                            { label: "Villas", href: "/properties?category=villa" },
+                            { label: "Penthouses", href: "/properties?category=penthouse" },
+                            { label: "Plots", href: "/properties?category=plot" },
+                            { label: "Shops", href: "/properties?category=shop" },
+                            { label: "Offices", href: "/properties?category=office" },
+                        ].map((cat) => (
+                            <Link
+                                key={cat.href}
+                                href={cat.href}
+                                onClick={close}
+                                className="rounded-full border border-[#061827]/15 bg-[#f8f6f1] px-3 py-1.5 text-xs font-semibold text-[#061827]"
+                            >
+                                {cat.label}
+                            </Link>
+                        ))}
+                    </div>
+                </div>
                 <button
                     type="button"
                     className="market-button"

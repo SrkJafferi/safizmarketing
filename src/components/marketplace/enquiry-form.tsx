@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
-import { MessageCircle } from "lucide-react";
+import { CheckCircle2, Loader2, MessageCircle } from "lucide-react";
 import { whatsappLink } from "@/lib/whatsapp";
+
 export function EnquiryForm({
     onboarding = false,
     defaultProperty = "",
@@ -10,10 +11,20 @@ export function EnquiryForm({
     defaultProperty?: string;
 }) {
     const [messageLink, setMessageLink] = useState<string | null>(null);
-    function submit(event: React.FormEvent<HTMLFormElement>) {
+    const [saving, setSaving] = useState(false);
+    const [saved, setSaved] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    async function submit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        const values = new FormData(event.currentTarget);
+        setSaving(true);
+        setError(null);
+        setSaved(false);
+
+        const form = event.currentTarget;
+        const values = new FormData(form);
         const value = (key: string) => String(values.get(key) ?? "").trim();
+
         const message = [
             onboarding
                 ? "Hello SAFIZ MARKETING, I would like to list my property/project on SAFIZ MARKETING."
@@ -27,36 +38,51 @@ export function EnquiryForm({
         ]
             .filter(Boolean)
             .join("\n");
+
         const href = whatsappLink(message);
         setMessageLink(href);
-        window.open(href, "_blank", "noopener,noreferrer");
+
+        try {
+            const res = await fetch("/api/inquiries", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    type: onboarding ? "listing_enquiry" : "contact",
+                    name: value("name"),
+                    phone: value("phone"),
+                    property_type: value("property"),
+                    city: value("location"),
+                    message: value("message") || message,
+                    metadata: onboarding ? { role: value("role") } : {},
+                }),
+            });
+            if (!res.ok) {
+                const json = await res.json().catch(() => ({}));
+                setError(json.error || "Could not submit your enquiry. Please use WhatsApp below.");
+            } else {
+                setSaved(true);
+                form.reset();
+            }
+        } catch {
+            setError("Network issue saving enquiry. You can still send it on WhatsApp below.");
+        } finally {
+            setSaving(false);
+        }
     }
+
     return (
         <form className="enquiry-form" onSubmit={submit}>
             <h2>
-                {onboarding
-                    ? "Start a listing enquiry."
-                    : "Tell us what you have in mind."}
+                {onboarding ? "Start a listing enquiry." : "Tell us what you have in mind."}
             </h2>
             <div className="enquiry-fields">
                 <label>
                     Your name *
-                    <input
-                        required
-                        name="name"
-                        autoComplete="name"
-                        maxLength={100}
-                    />
+                    <input required name="name" autoComplete="name" maxLength={100} />
                 </label>
                 <label>
                     Phone number *
-                    <input
-                        required
-                        name="phone"
-                        type="tel"
-                        autoComplete="tel"
-                        maxLength={40}
-                    />
+                    <input required name="phone" type="tel" autoComplete="tel" maxLength={40} />
                 </label>
                 {onboarding && (
                     <label className="full-field">
@@ -78,58 +104,33 @@ export function EnquiryForm({
                         name="property"
                         defaultValue={defaultProperty}
                         maxLength={150}
-                        placeholder={
-                            onboarding
-                                ? "Property or development name"
-                                : "Unit, project or property type"
-                        }
                     />
                 </label>
                 <label>
-                    Location{onboarding ? " *" : ""}
-                    <input
-                        required={onboarding}
-                        name="location"
-                        placeholder="City / area"
-                        maxLength={150}
-                    />
+                    Location
+                    <input name="location" maxLength={150} />
                 </label>
                 <label className="full-field">
-                    A few details *
-                    <textarea
-                        required
-                        name="message"
-                        maxLength={2000}
-                        placeholder={
-                            onboarding
-                                ? "Property type, sizes and the material you can share…"
-                                : "Your budget, questions or preferred property…"
-                        }
-                    />
+                    Message
+                    <textarea name="message" maxLength={2000} />
                 </label>
             </div>
-            <button type="submit" className="market-button">
-                <MessageCircle size={17} /> Continue on WhatsApp ↗
+            {error && <p className="mt-3 text-xs font-medium text-red-600">{error}</p>}
+            <button className="market-button" type="submit" disabled={saving}>
+                {saving ? <Loader2 size={17} className="animate-spin" /> : <MessageCircle size={17} />}
+                {saving ? "Sending..." : "Send Enquiry"}
             </button>
             <p>
-                Your details open as a message to SAFIZ MARKETING. Send it in
-                WhatsApp to complete your enquiry.
-                {onboarding
-                    ? " Listings are reviewed before publication; this enquiry does not approve or publish a listing."
-                    : ""}
+                Your enquiry is saved directly to our team inbox and you can also continue instantly
+                on WhatsApp.
             </p>
-            {messageLink && (
-                <p className="form-status" role="status">
-                    Your WhatsApp message is ready.{" "}
-                    <a
-                        href={messageLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline"
-                    >
-                        Open WhatsApp
-                    </a>{" "}
-                    and send it to complete your enquiry.
+            {saved && messageLink && (
+                <p className="form-status flex flex-wrap items-center gap-2" role="status">
+                    <CheckCircle2 size={16} className="text-emerald-600" />
+                    <span>Enquiry received! Our team will contact you shortly.</span>
+                    <a href={messageLink} target="_blank" rel="noopener noreferrer" className="underline font-semibold">
+                        Also chat on WhatsApp →
+                    </a>
                 </p>
             )}
         </form>
