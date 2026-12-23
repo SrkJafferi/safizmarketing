@@ -3,6 +3,7 @@
 import { useState, type ChangeEvent } from "react";
 import { FileText, ImagePlus, Loader2, Trash2, UploadCloud } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { compressImageFile } from "@/lib/image-compress";
 import type { Media } from "@/types/marketplace";
 
 type BaseProps = {
@@ -41,11 +42,12 @@ export function SingleMediaUploader({
         setError(null);
         try {
             const supabase = createClient();
-            const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+            const compressed = await compressImageFile(file);
+            const ext = compressed.name.split(".").pop()?.toLowerCase() || "jpg";
             const path = `${userId}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
             const { error: upErr } = await supabase.storage
                 .from("property-media")
-                .upload(path, file, { upsert: false });
+                .upload(path, compressed, { upsert: false });
             if (upErr) {
                 setError(`Upload failed: ${upErr.message}`);
                 return;
@@ -161,11 +163,12 @@ export function MultiMediaUploader({
                     setError(`${file.name} exceeds the 10MB limit.`);
                     continue;
                 }
-                const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+                const compressed = await compressImageFile(file);
+                const ext = compressed.name.split(".").pop()?.toLowerCase() || "jpg";
                 const path = `${userId}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
                 const { error: upErr } = await supabase.storage
                     .from("property-media")
-                    .upload(path, file, { upsert: false });
+                    .upload(path, compressed, { upsert: false });
                 if (upErr) {
                     setError(`Upload failed: ${upErr.message}`);
                     continue;

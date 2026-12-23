@@ -58,6 +58,7 @@ const NAV_CONFIG: Record<PortalKind, NavItem[]> = {
         { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
         { href: "/admin/properties", label: "Properties", icon: Building2 },
         { href: "/admin/projects", label: "Projects", icon: FolderKanban },
+        { href: "/admin/developers", label: "Developers", icon: Shield },
         { href: "/admin/messages", label: "All Messages", icon: MessageSquareText },
         { href: "/admin/packages", label: "Packages", icon: Crown },
         { href: "/admin/users", label: "Users", icon: Users },

@@ -302,3 +302,38 @@ export async function sendListingStatusEmail(params: {
         },
     });
 }
+
+export async function sendSubscriptionExpiryEmail(params: {
+    userEmail: string;
+    userName: string;
+    packageName: string;
+    expired: boolean;
+    expiresAt: string;
+}) {
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.safizmarketing.com";
+    const formattedDate = new Date(params.expiresAt).toLocaleDateString("en-PK", {
+        dateStyle: "long",
+    });
+    return sendEmail({
+        to: params.userEmail,
+        subject: params.expired
+            ? `Your ${params.packageName} Plan Has Expired`
+            : `Reminder: Your ${params.packageName} Plan Expires Soon`,
+        title: params.expired ? "Subscription Expired" : "Subscription Renewal Reminder",
+        html: params.expired
+            ? `
+              <p>Hello <strong>${escapeHtml(params.userName)}</strong>,</p>
+              <p>Your <strong>${escapeHtml(params.packageName)}</strong> package expired on <strong>${escapeHtml(formattedDate)}</strong>. Your account has been moved to the Free Basic plan.</p>
+              <p>Renew anytime to keep your upgraded listing limits and featured placement active.</p>
+            `
+            : `
+              <p>Hello <strong>${escapeHtml(params.userName)}</strong>,</p>
+              <p>This is a friendly reminder that your <strong>${escapeHtml(params.packageName)}</strong> package will expire on <strong>${escapeHtml(formattedDate)}</strong>.</p>
+              <p>Renew before expiration to avoid any interruption to your active listings.</p>
+            `,
+        cta: {
+            label: "Renew or Upgrade Plan",
+            href: `${siteUrl}/packages`,
+        },
+    });
+}

@@ -18,6 +18,7 @@ import {
     type SizeUnit,
 } from "@/lib/categories";
 import { createClient } from "@/lib/supabase/client";
+import { compressImageFile } from "@/lib/image-compress";
 import type { PropertyRow } from "@/types/database";
 import type { Media } from "@/types/marketplace";
 
@@ -121,11 +122,12 @@ export function SellPropertyForm({
                     setError(`${file.name} exceeds the 10MB file size limit.`);
                     continue;
                 }
-                const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+                const compressed = await compressImageFile(file);
+                const ext = compressed.name.split(".").pop()?.toLowerCase() || "jpg";
                 const path = `${userId}/properties/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
                 const { error: upErr } = await supabase.storage
                     .from("property-media")
-                    .upload(path, file, { upsert: false });
+                    .upload(path, compressed, { upsert: false });
 
                 if (upErr) {
                     setError(`Upload failed: ${upErr.message}`);
