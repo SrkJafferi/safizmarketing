@@ -1,5 +1,13 @@
 import Link from "next/link";
-import { Building2, Crown, FolderKanban, PlusCircle } from "lucide-react";
+import {
+    Building2,
+    Crown,
+    Eye,
+    FolderKanban,
+    Heart,
+    MessageSquareText,
+    PlusCircle,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser, getUserActiveSubscription } from "@/lib/auth";
 import { pageMetadata } from "@/lib/seo";
@@ -7,7 +15,7 @@ import { pageMetadata } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 export const metadata = pageMetadata({
     title: "Seller Dashboard",
-    description: "Manage your properties, projects, buyer messages, and SAFIZ MARKETING package.",
+    description: "Manage your properties, projects, buyer messages, analytics, and SAFIZ MARKETING package.",
     path: "/dashboard",
 });
 
@@ -15,20 +23,36 @@ export default async function DashboardOverviewPage() {
     const user = (await getCurrentUser())!;
     const supabase = await createClient();
 
-    const [propsRes, projRes, subInfo] = await Promise.all([
+    const [myPropsRes, projRes, msgRes, subInfo] = await Promise.all([
         supabase
             .from("properties")
-            .select("id", { count: "exact", head: true })
-            .eq("owner_id", user.id)
-            .neq("status", "archived"),
+            .select("id, status, views_count")
+            .eq("owner_id", user.id),
         supabase
             .from("projects")
             .select("id", { count: "exact", head: true })
             .eq("owner_id", user.id),
+        supabase
+            .from("conversations")
+            .select("id", { count: "exact", head: true })
+            .eq("seller_id", user.id),
         getUserActiveSubscription(user.id),
     ]);
 
-    const quotaUsed = propsRes.count ?? 0;
+    const myProps = (myPropsRes.data ?? []) as { id: string; status: string; views_count: number | null }[];
+    const activeProps = myProps.filter((p) => p.status !== "archived");
+    const quotaUsed = activeProps.length;
+    const totalViews = myProps.reduce((sum, p) => sum + Number(p.views_count || 0), 0);
+
+    let totalFavorites = 0;
+    if (myProps.length > 0) {
+        const { count } = await supabase
+            .from("favorites")
+            .select("id", { count: "exact", head: true })
+            .in("property_id", myProps.map((p) => p.id));
+        totalFavorites = count ?? 0;
+    }
+
     const maxListings = subInfo.packageInfo.max_listings;
     const quotaPct = Math.min(100, Math.round((quotaUsed / Math.max(1, maxListings)) * 100));
 
@@ -40,7 +64,7 @@ export default async function DashboardOverviewPage() {
                         Seller & Developer Workspace
                     </p>
                     <h2 className="mt-1 font-serif text-3xl font-normal">
-                        Welcome Back
+                        Performance Overview
                     </h2>
                     <p className="mt-1 text-xs text-white/70">
                         Active Plan: <strong className="text-[#d8c09a]">{subInfo.packageInfo.name}</strong>
@@ -54,10 +78,12 @@ export default async function DashboardOverviewPage() {
                 </Link>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {[
-                    { label: "Active Listings", value: quotaUsed, href: "/dashboard/properties", icon: Building2 },
-                    { label: "Package Limit", value: `${quotaUsed} / ${maxListings}`, href: "/dashboard/billing", icon: Crown },
+                    { label: "Active Listings", value: `${quotaUsed} / ${maxListings}`, href: "/dashboard/properties", icon: Building2 },
+                    { label: "Total Listing Views", value: totalViews.toLocaleString("en-PK"), href: "/dashboard/properties", icon: Eye },
+                    { label: "Favourites Saved", value: totalFavorites.toLocaleString("en-PK"), href: "/dashboard/properties", icon: Heart },
+                    { label: "Buyer Conversations", value: msgRes.count ?? 0, href: "/dashboard/messages", icon: MessageSquareText },
                     { label: "My Projects", value: projRes.count ?? 0, href: "/dashboard/projects", icon: FolderKanban },
                     { label: "Active Plan", value: subInfo.packageInfo.name, href: "/dashboard/billing", icon: Crown },
                 ].map(({ label, value, href, icon: Icon }) => (

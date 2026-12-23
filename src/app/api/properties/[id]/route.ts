@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { requireApiUser } from "@/lib/auth";
 import { convertToSqFt, getCategoryMeta, type SizeUnit } from "@/lib/categories";
+import { sendListingStatusEmail } from "@/lib/email/resend";
 
 export async function GET(
     _request: Request,
@@ -118,6 +119,32 @@ export async function PATCH(
         .single();
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+    // Notify seller via Resend when Admin approves or rejects a property
+    if (
+        isAdmin &&
+        existing.owner_id &&
+        typeof patch.status === "string" &&
+        patch.status !== existing.status &&
+        (patch.status === "published" || patch.status === "rejected")
+    ) {
+        const { data: owner } = await supabase
+            .from("profiles")
+            .select("email, full_name")
+            .eq("id", existing.owner_id)
+            .maybeSingle();
+        if (owner?.email) {
+            sendListingStatusEmail({
+                sellerEmail: owner.email,
+                sellerName: owner.full_name || "Property Owner",
+                title: data.title || data.unit_number || "Property Listing",
+                slug: data.slug,
+                status: patch.status,
+                reason: typeof body.rejection_reason === "string" ? body.rejection_reason : undefined,
+            }).catch(() => {});
+        }
+    }
+
     return NextResponse.json({ property: data });
 }
 

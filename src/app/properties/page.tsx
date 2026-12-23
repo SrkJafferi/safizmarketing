@@ -26,8 +26,8 @@ export default async function PropertiesPage({ searchParams }: {
 }) {
     const params = await searchParams;
     const [liveUnits, liveProjects] = await Promise.all([getLiveProperties(), getLiveProjects()]);
-    const standaloneUnits = liveUnits.filter((u) => u.isStandalone);
-    const allUnits = [...standaloneUnits, ...propertyUnits];
+    const liveIds = new Set(liveUnits.map((u) => u.id));
+    const allUnits = [...liveUnits, ...propertyUnits.filter((u) => !liveIds.has(u.id))];
     const allProjects = liveProjects.length ? liveProjects : projects;
     const extraCities = Array.from(new Set(allUnits.map((u) => u.city).filter(Boolean) as string[]));
     const extraAreas = Array.from(new Set(allUnits.map((u) => u.area).filter(Boolean) as string[]));

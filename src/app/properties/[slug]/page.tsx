@@ -13,6 +13,9 @@ import { unitWhatsappLink } from "@/lib/whatsapp";
 import { contact } from "@/lib/site";
 import { breadcrumbJsonLd, jsonLdScript, pageMetadata } from "@/lib/seo";
 import { PropertyDetailActions } from "@/components/marketplace/property-detail-actions";
+import { PropertyViewTracker } from "@/components/marketplace/property-view-tracker";
+import { SellerCard, type PublicSellerDTO } from "@/components/marketplace/seller-card";
+import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 import { getLiveProjectBySlug, getLivePropertyBySlug } from "@/lib/db/marketplace";
 import type { Project } from "@/types/marketplace";
 import styles from "@/components/marketplace/property-detail.module.css";
@@ -64,6 +67,37 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
     const plan = listingPurpose(unit) === "sale" && unit.downPayment != null && unit.installmentAmount != null ? project.paymentPlan : undefined;
     const latestInventory = unit.projectId === "rahat-heights";
     const related = unit.isStandalone ? [] : propertyUnits.filter((item) => item.id !== unit.id && item.projectId === project.id && item.type === unit.type && listingPurpose(item) === listingPurpose(unit)).slice(0, 3);
+    let sellerInfo: PublicSellerDTO | null = null;
+    if (unit.ownerId && isSupabaseAdminConfigured()) {
+        try {
+            const adminSb = createAdminClient();
+            const [{ data: prof }, { count }] = await Promise.all([
+                adminSb
+                    .from("profiles")
+                    .select("id, full_name, company_name, phone, bio, is_verified")
+                    .eq("id", unit.ownerId)
+                    .maybeSingle(),
+                adminSb
+                    .from("properties")
+                    .select("id", { count: "exact", head: true })
+                    .eq("owner_id", unit.ownerId)
+                    .eq("status", "published"),
+            ]);
+            if (prof) {
+                sellerInfo = {
+                    id: prof.id as string,
+                    fullName: (prof.full_name as string) || "Property Owner",
+                    companyName: (prof.company_name as string | null) ?? null,
+                    phone: (prof.phone as string | null) ?? null,
+                    bio: (prof.bio as string | null) ?? null,
+                    isVerified: Boolean(prof.is_verified),
+                    listingsCount: count ?? 1,
+                };
+            }
+        } catch {
+            sellerInfo = null;
+        }
+    }
     const images = (unit.images?.length ? unit.images : [project.cover, ...project.gallery]).filter((item, index, all) => all.findIndex((other) => other.src === item.src) === index);
     const isStandalone = Boolean(unit.isStandalone);
     const displayTitle = isStandalone ? (unit.title || unit.unitNumber) : unit.unitNumber;
@@ -99,6 +133,8 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
                 <p className={styles.availability}>{occupancyLabel(unit) ? `${occupancyLabel(unit)} · ` : ""}Contact for current availability</p>
                 {latestInventory ? listingPurposes(unit).map(purpose => <a key={purpose} className={purpose === "rent" ? styles.outlineButton : styles.primaryButton} href={unitWhatsappLink(unit,purpose)} target="_blank" rel="noopener noreferrer"><MessageCircle size={18}/>{purpose === "rent" ? "Enquire to Rent" : "Enquire to Buy"}<ArrowRight size={15}/></a>) : <><a className={styles.primaryButton} href={unitWhatsappLink(unit)} target="_blank" rel="noopener noreferrer"><MessageCircle size={18}/>Ask about this {isStandalone ? "property" : "unit"}<ArrowRight size={15}/></a><a className={styles.outlineButton} href={unitWhatsappLink(unit)} target="_blank" rel="noopener noreferrer"><MessageCircle size={18}/>Chat on WhatsApp</a></>}
                 <PropertyDetailActions propertyId={unit.id} title={displayTitle} shareUrl={`/properties/${unit.slug}`} />
+                {sellerInfo && <div className="mt-5"><SellerCard seller={sellerInfo} propertyTitle={displayTitle} /></div>}
+                <PropertyViewTracker propertyId={unit.id} />
                 {unit.video && <a className={styles.tourLink} href="#property-tour">Watch Property Tour<ArrowRight size={15}/></a>}
             </div>
         </div></section>

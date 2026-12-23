@@ -1,10 +1,21 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
-import { Check, CheckCircle2, Crown, Loader2, ShieldCheck, Sparkles, X } from "lucide-react";
+import {
+    Check,
+    CheckCircle2,
+    Crown,
+    Loader2,
+    ShieldCheck,
+    Sparkles,
+    Trash2,
+    UploadCloud,
+    X,
+} from "lucide-react";
 import { PACKAGES, type PackagePlan } from "@/lib/packages";
 import { useAuth } from "@/components/providers/auth-provider";
+import { createClient } from "@/lib/supabase/client";
 
 export function PackagesGrid({ packages = PACKAGES }: { packages?: PackagePlan[] }) {
     const { user, openSellModal } = useAuth();
@@ -12,6 +23,8 @@ export function PackagesGrid({ packages = PACKAGES }: { packages?: PackagePlan[]
     const [paymentMethod, setPaymentMethod] = useState<"bank_transfer" | "jazzcash" | "easypaisa">("bank_transfer");
     const [reference, setReference] = useState("");
     const [notes, setNotes] = useState("");
+    const [proofUrl, setProofUrl] = useState("");
+    const [uploadingProof, setUploadingProof] = useState(false);
     const [busy, setBusy] = useState(false);
     const [statusMsg, setStatusMsg] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -25,7 +38,39 @@ export function PackagesGrid({ packages = PACKAGES }: { packages?: PackagePlan[]
         setError(null);
         setReference("");
         setNotes("");
+        setProofUrl("");
         setSelected(plan);
+    }
+
+    async function handleProofUpload(e: ChangeEvent<HTMLInputElement>) {
+        const file = e.target.files?.[0];
+        if (!file || !user) return;
+        if (file.size > 10 * 1024 * 1024) {
+            setError("Payment receipt must be under 10MB.");
+            e.target.value = "";
+            return;
+        }
+        setUploadingProof(true);
+        setError(null);
+        try {
+            const supabase = createClient();
+            const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+            const path = `${user.id}/payments/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+            const { error: upErr } = await supabase.storage
+                .from("property-media")
+                .upload(path, file, { upsert: false });
+            if (upErr) {
+                setError(`Upload failed: ${upErr.message}`);
+                return;
+            }
+            const { data } = supabase.storage.from("property-media").getPublicUrl(path);
+            setProofUrl(data.publicUrl);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Could not upload receipt.");
+        } finally {
+            setUploadingProof(false);
+            e.target.value = "";
+        }
     }
 
     async function submitRequest(e: FormEvent) {
@@ -33,6 +78,9 @@ export function PackagesGrid({ packages = PACKAGES }: { packages?: PackagePlan[]
         if (!selected) return;
         setBusy(true);
         setError(null);
+        const combinedNotes = [notes.trim(), proofUrl ? `Receipt: ${proofUrl}` : ""]
+            .filter(Boolean)
+            .join("\n");
         try {
             const res = await fetch("/api/subscriptions", {
                 method: "POST",
@@ -41,7 +89,7 @@ export function PackagesGrid({ packages = PACKAGES }: { packages?: PackagePlan[]
                     package_id: selected.id,
                     payment_method: selected.pricePkr === 0 ? "free" : paymentMethod,
                     payment_reference: reference.trim(),
-                    payment_notes: notes.trim(),
+                    payment_notes: combinedNotes,
                 }),
             });
             const json = await res.json();
@@ -158,12 +206,13 @@ export function PackagesGrid({ packages = PACKAGES }: { packages?: PackagePlan[]
                     className="fixed inset-0 z-[110] flex items-center justify-center bg-[#061827]/75 p-4 backdrop-blur-sm"
                     role="dialog"
                     aria-modal="true"
+                    data-lenis-prevent
                     onClick={(e) => {
                         if (e.target === e.currentTarget) setSelected(null);
                     }}
                 >
-                    <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
-                        <div className="flex items-center justify-between bg-[#061827] px-6 py-4 text-[#f8f6f1]">
+                    <div className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+                        <div className="flex shrink-0 items-center justify-between bg-[#061827] px-6 py-4 text-[#f8f6f1]">
                             <div>
                                 <p className="text-[10px] font-bold uppercase tracking-widest text-[#d8c09a]">
                                     Package Activation
@@ -182,7 +231,7 @@ export function PackagesGrid({ packages = PACKAGES }: { packages?: PackagePlan[]
                             </button>
                         </div>
 
-                        <div className="p-6">
+                        <div className="overflow-y-auto p-6" data-lenis-prevent>
                             {statusMsg ? (
                                 <div className="py-4 text-center">
                                     <CheckCircle2 size={46} className="mx-auto text-emerald-600" />
@@ -213,7 +262,7 @@ export function PackagesGrid({ packages = PACKAGES }: { packages?: PackagePlan[]
                                                 <strong className="block text-[#061827]">
                                                     Payment Instructions
                                                 </strong>
-                                                Amount: <strong>Rs {selected.pricePkr.toLocaleString("en-PK")}</strong>. Please transfer the amount and enter your transaction ID below. You will receive a confirmation email from support@safizmarketing.com once verified.
+                                                Amount: <strong>Rs {selected.pricePkr.toLocaleString("en-PK")}</strong>. Transfer using Bank Transfer, JazzCash, or EasyPaisa, enter your transaction reference ID, and optionally upload a screenshot of your payment receipt. Confirmation is sent from support@safizmarketing.com.
                                             </div>
                                             <div>
                                                 <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#68727a]">
@@ -250,10 +299,56 @@ export function PackagesGrid({ packages = PACKAGES }: { packages?: PackagePlan[]
                                             </div>
                                             <div>
                                                 <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#68727a]">
+                                                    Payment Receipt Screenshot (Optional)
+                                                </label>
+                                                {proofUrl ? (
+                                                    <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs">
+                                                        <a
+                                                            href={proofUrl}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="truncate font-semibold text-emerald-800 underline"
+                                                        >
+                                                            Receipt uploaded — Preview ↗
+                                                        </a>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setProofUrl("")}
+                                                            className="rounded-lg p-1 text-red-600 hover:bg-red-100"
+                                                            aria-label="Remove receipt"
+                                                        >
+                                                            <Trash2 size={14} />
+                                                        </button>
+                                                    </div>
+                                                ) : (
+                                                    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#c3a77a]/65 bg-[#f8f6f1] px-4 py-4 text-xs font-semibold text-[#061827] hover:border-[#061827]">
+                                                        {uploadingProof ? (
+                                                            <Loader2 size={16} className="animate-spin" />
+                                                        ) : (
+                                                            <UploadCloud size={18} className="text-[#8b7654]" />
+                                                        )}
+                                                        <span>
+                                                            {uploadingProof
+                                                                ? "Uploading receipt..."
+                                                                : "Upload screenshot / PDF receipt (Max 10MB)"}
+                                                        </span>
+                                                        <input
+                                                            type="file"
+                                                            accept="image/*,application/pdf,.pdf"
+                                                            onChange={handleProofUpload}
+                                                            className="sr-only"
+                                                            disabled={uploadingProof}
+                                                        />
+                                                    </label>
+                                                )}
+                                            </div>
+                                            <div>
+                                                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#68727a]">
                                                     Notes (Optional)
                                                 </label>
                                                 <textarea
                                                     rows={2}
+                                                    data-lenis-prevent
                                                     value={notes}
                                                     onChange={(e) => setNotes(e.target.value)}
                                                     placeholder="Any note for billing team..."
@@ -276,7 +371,7 @@ export function PackagesGrid({ packages = PACKAGES }: { packages?: PackagePlan[]
 
                                     <button
                                         type="submit"
-                                        disabled={busy}
+                                        disabled={busy || uploadingProof}
                                         className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#c3a77a] px-5 py-3 text-sm font-bold text-[#061827] hover:bg-[#d8c09a] disabled:opacity-60"
                                     >
                                         {busy && <Loader2 size={16} className="animate-spin" />}

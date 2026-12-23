@@ -17,6 +17,7 @@ export type SearchFilters = {
     type: string;
     project: string;
     developer: string;
+    seller: string;
     price: string;
     floor: string;
     bedrooms: string;
@@ -36,6 +37,7 @@ export const searchDefaults: SearchFilters = {
     type: "all",
     project: "all",
     developer: "all",
+    seller: "all",
     price: "any",
     floor: "all",
     bedrooms: "all",
@@ -116,7 +118,7 @@ export function parseSearch(
             const values = (Array.isArray(v) ? v : typeof v === "string" ? v.split("|") : [])
                 .filter((value) => value !== "all" && (key === "city" || key === "area" || key === "floor" ? true : choices[key]?.includes(value)));
             if (values.length) result[key] = Array.from(new Set(values)).join("|");
-        } else if (typeof v === "string" && (key === "q" || key === "floor" || choices[key]?.includes(v))) {
+        } else if (typeof v === "string" && (key === "q" || key === "floor" || key === "seller" || choices[key]?.includes(v))) {
             result[key] = v.slice(0, 100);
         }
     }
@@ -175,6 +177,7 @@ export function searchUnits(
             return false;
         if (!matches(filters.project, p.id)) return false;
         if (!matches(filters.developer, d.id)) return false;
+        if (filters.seller !== "all" && u.ownerId !== filters.seller) return false;
         if (filters.minPrice && amount < Number(filters.minPrice)) return false;
         if (filters.maxPrice && amount > Number(filters.maxPrice)) return false;
         if (filters.minSize && (u.sizeSqFt === null || u.sizeSqFt < Number(filters.minSize))) return false;

@@ -12,6 +12,7 @@ type SubItem = {
     price_pkr: number;
     payment_method: string;
     payment_reference: string | null;
+    payment_notes?: string | null;
     created_at: string;
     profiles?: { full_name?: string; email?: string; company_name?: string | null } | null;
 };
@@ -192,7 +193,17 @@ export function AdminPackagesClient({
                                         <td className="px-4 py-3.5 font-bold uppercase">{s.package_id}</td>
                                         <td className="px-4 py-3.5">Rs {s.price_pkr.toLocaleString("en-PK")}</td>
                                         <td className="px-4 py-3.5">
-                                            {s.payment_method} · {s.payment_reference || "—"}
+                                            <div>{s.payment_method} · {s.payment_reference || "—"}</div>
+                                            {s.payment_notes?.match(/https?:\/\/\S+/)?.[0] && (
+                                                <a
+                                                    href={s.payment_notes.match(/https?:\/\/\S+/)![0]}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="mt-0.5 inline-block text-[10px] font-bold text-[#8b7654] underline"
+                                                >
+                                                    View Receipt ↗
+                                                </a>
+                                            )}
                                         </td>
                                         <td className="px-4 py-3.5">
                                             <span

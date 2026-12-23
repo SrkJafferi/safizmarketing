@@ -266,3 +266,39 @@ export async function sendPackageApprovedEmail(params: {
         },
     });
 }
+
+export async function sendListingStatusEmail(params: {
+    sellerEmail: string;
+    sellerName: string;
+    title: string;
+    slug: string;
+    status: "published" | "rejected";
+    reason?: string;
+}) {
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.safizmarketing.com";
+    const approved = params.status === "published";
+    return sendEmail({
+        to: params.sellerEmail,
+        subject: approved
+            ? `Listing Approved: ${params.title}`
+            : `Action Needed: Listing Not Approved — ${params.title}`,
+        title: approved ? "Your Property Listing Is Approved" : "Listing Review Update",
+        html: approved
+            ? `
+              <p>Hello <strong>${escapeHtml(params.sellerName)}</strong>,</p>
+              <p>Great news! Your property listing <strong>${escapeHtml(params.title)}</strong> has been reviewed and approved by the SAFIZ MARKETING team. It is now live for buyers.</p>
+            `
+            : `
+              <p>Hello <strong>${escapeHtml(params.sellerName)}</strong>,</p>
+              <p>Your property listing <strong>${escapeHtml(params.title)}</strong> could not be approved at this time.</p>
+              ${params.reason ? `<blockquote style="margin:16px 0;padding:12px 16px;background:#fef2f2;border-left:3px solid #dc2626;color:#7f1d1d;">${escapeHtml(params.reason)}</blockquote>` : ""}
+              <p>Please update the listing in your Seller Dashboard and resubmit.</p>
+            `,
+        cta: {
+            label: approved ? "View Live Listing" : "Edit Listing in Dashboard",
+            href: approved
+                ? `${siteUrl}/properties/${params.slug}`
+                : `${siteUrl}/dashboard/properties`,
+        },
+    });
+}

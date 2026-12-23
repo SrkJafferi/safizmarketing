@@ -25,6 +25,7 @@ export default async function AdminPropertiesPage() {
                 editBasePath="/admin/properties"
                 newPath="/admin/properties/new"
                 showFeaturedToggle
+                showModeration
             />
         </div>
     );
