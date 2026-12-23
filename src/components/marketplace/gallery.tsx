@@ -33,7 +33,8 @@ export function MediaGallery({
         dialog.current?.close();
         trigger.current?.focus();
     }
-    const current = items[index];
+    if (!items || items.length === 0) return null;
+    const current = items[index] ?? items[0];
     return (
         <div className={`media-gallery ${plans ? "plan-gallery" : ""}`}>
             <div className="gallery-grid">

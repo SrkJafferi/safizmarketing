@@ -21,7 +21,7 @@ export function ProjectCard({
     prominent?: boolean;
 }) {
     const price = startingPrice(project.id);
-    const developer = getDeveloper(project.developerId)!;
+    const developer = getDeveloper(project.developerId) ?? { name: "SAFIZ MARKETING" };
     return (
         <article
             className={`project-card ${prominent ? "project-card-feature" : ""}`}
@@ -79,8 +79,15 @@ export function ProjectCard({
     );
 }
 export function UnitCard({ unit }: { unit: PropertyUnit }) {
-    const project = getProject(unit.projectId)!;
-    const developer = getDeveloper(project.developerId)!;
+    const project = getProject(unit.projectId) ?? {
+        id: "standalone-listings",
+        slug: "properties",
+        developerId: "owner",
+        name: unit.area ? `${unit.area}, ${unit.city || "Islamabad"}` : "SAFIZ Marketplace",
+        address: unit.address || `${unit.area || ""}, ${unit.city || "Islamabad"}`,
+        cover: unit.images?.[0] ?? { src: "/images/hero-residence.jpg", alt: unit.title || unit.unitNumber, width: 1400, height: 1000 },
+    };
+    const developer = getDeveloper(project.developerId) ?? { name: "Property Owner" };
     return (
         <article className="unit-card">
             <Link href={`/properties/${unit.slug}`} className="unit-image">

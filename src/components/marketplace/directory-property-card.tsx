@@ -38,7 +38,7 @@ export function DirectoryPropertyCard({ unit, purpose = "sale" }: { unit: Proper
                 <p className={styles.developer}>By {developer.name}</p>
                 <p className={`${styles.cardMeta} ${styles.address}`}><MapPin />{project.address}</p>
                 <p className={styles.cardMeta}><Ruler />{unitSizeLabel(unit)}</p>
-                <p className={styles.price}><span>{unit.projectId === "rahat-heights" ? `${listingPriceLabel(unit,purpose)} · PKR` : "PKR"}</span> <strong>{formatNumber(listingAmount(unit,purpose))}</strong></p>
+                <p className={styles.price}><span>{(unit.projectId === "rahat-heights" || unit.isStandalone) ? `${listingPriceLabel(unit,purpose)} · PKR` : "PKR"}</span> <strong>{formatNumber(listingAmount(unit,purpose))}</strong></p>
                 <p className={styles.availability}>Contact for current availability</p>
                 <div className={styles.cardActions}>
                     <Link href={detailHref}>View Details</Link>

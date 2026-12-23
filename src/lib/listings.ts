@@ -3,7 +3,7 @@ import type { InventorySource, ListingPurpose, PropertyUnit } from "@/types/mark
 export const listingPurposes = (unit: PropertyUnit): ListingPurpose[] => unit.purposes ?? [unit.purpose ?? "sale"];
 export const listingPurpose = (unit: PropertyUnit): ListingPurpose => listingPurposes(unit)[0];
 export const supportsPurpose = (unit: PropertyUnit, purpose: string) => listingPurposes(unit).some(p => p === purpose) && !(purpose === "rent" && unit.occupancyStatus === "rented-out");
-export const listingPriceLabel = (unit: PropertyUnit, purpose = listingPurpose(unit)) => purpose === "rent" ? "Rent" : unit.priceLabel ?? "Total Price (Developer Price)";
+export const listingPriceLabel = (unit: PropertyUnit, purpose = listingPurpose(unit)) => purpose === "rent" ? (unit.nightlyRate ? (unit.priceLabel ?? "Per Night (Airbnb)") : "Rent") : unit.priceLabel ?? "Total Price (Developer Price)";
 export const listingAmount = (unit: PropertyUnit, purpose = listingPurpose(unit)) => purpose === "rent" ? unit.rentAmount ?? unit.price : unit.askingPrice ?? unit.price;
 export const isCurrentListing = (unit: PropertyUnit) => listingPurposes(unit).some(p => supportsPurpose(unit, p) && Number.isFinite(listingAmount(unit, p)) && listingAmount(unit, p) > 0);
 export const getSaleListings = (units: PropertyUnit[]) => units.filter(u => isCurrentListing(u) && supportsPurpose(u, "sale"));

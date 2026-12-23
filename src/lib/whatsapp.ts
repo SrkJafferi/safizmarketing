@@ -19,8 +19,9 @@ export const calculatorWhatsappLink = whatsappLink(
     "Hello SAFIZ MARKETING, I have used your mortgage estimate calculator and would like help finding a property within my budget.",
 );
 export function projectWhatsappLink(project: Project) {
+    const developerName = getDeveloper(project.developerId)?.name ?? "SAFIZ MARKETING";
     return whatsappLink(
-        `Hello SAFIZ MARKETING, I would like more details about ${project.name}${project.id === "rahat-heights" ? `, ${rahatHeightsLocation}` : ""} by ${getDeveloper(project.developerId)!.name}.`,
+        `Hello SAFIZ MARKETING, I would like more details about ${project.name}${project.id === "rahat-heights" ? `, ${rahatHeightsLocation}` : ""} by ${developerName}.`,
     );
 }
 export function developerWhatsappLink(developer: Developer) {
@@ -35,8 +36,16 @@ export function unitWhatsappLink(unit: PropertyUnit, purpose: ListingPurpose = l
             : `I am interested in Unit ${unit.unitNumber} for sale at Rahat Heights, ${rahatHeightsLocation}. Please share the current details and availability.`;
         return whatsappLink(`Hello SAFIZMARKETING, ${context} Type: ${unitTypeLabel(unit)}.${unit.sizeSqFt != null ? ` Size: ${unitSizeLabel(unit)}.` : ""} Floor: ${unit.floor}.`);
     }
+    if (unit.isStandalone) {
+        const loc = [unit.area, unit.city].filter(Boolean).join(", ");
+        const title = unit.title || unit.unitNumber;
+        return whatsappLink(
+            `Hello SAFIZ MARKETING, I am interested in "${title}"${loc ? ` in ${loc}` : ""} (${unit.category}). Please share more details and availability.`,
+        );
+    }
+    const projectName = getProject(unit.projectId)?.name ?? unit.area ?? "SAFIZ MARKETING";
     return whatsappLink(
-        `Hello SAFIZ MARKETING, I am interested in ${unit.unitNumber} (${unit.floor} floor), ${unitTypeLabel(unit)}, ${unitSizeLabel(unit)} at ${getProject(unit.projectId)!.name}. Please confirm current availability and details.`,
+        `Hello SAFIZ MARKETING, I am interested in ${unit.unitNumber} (${unit.floor} floor), ${unitTypeLabel(unit)}, ${unitSizeLabel(unit)} at ${projectName}. Please confirm current availability and details.`,
     );
 }
 export const ownerWhatsappLink = whatsappLink(

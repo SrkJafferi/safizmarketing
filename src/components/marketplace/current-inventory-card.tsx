@@ -18,7 +18,13 @@ const floors: Record<string, string> = { Ground: "Ground Floor", First: "1st Flo
 
 export function CurrentInventoryCard({ unit, purpose }: { unit: PropertyUnit; purpose: "all" | ListingPurpose }) {
     const [index, setIndex] = useState(0);
-    const project = getProject(unit.projectId)!;
+    const project = getProject(unit.projectId) ?? {
+        id: "standalone-listings",
+        slug: "properties",
+        name: unit.area ? `${unit.area}, ${unit.city || "Islamabad"}` : "SAFIZ Marketplace",
+        address: unit.address || `${unit.area || ""}, ${unit.city || "Islamabad"}`,
+        cover: unit.images?.[0] ?? { src: "/images/hero-residence.jpg", alt: unit.title || unit.unitNumber, width: 1400, height: 1000 },
+    };
     const photos = unit.images?.length ? unit.images : [project.cover];
     const image = photos[index];
     const headingId = `inventory-unit-${unit.id}`;

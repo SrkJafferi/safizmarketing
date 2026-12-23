@@ -9,8 +9,9 @@ export function UnitGallery({ items, label, actualUnitMedia = false }: { items: 
     const [index, setIndex] = useState(0);
     const dialog = useRef<HTMLDialogElement>(null);
     const imageButton = useRef<HTMLButtonElement>(null);
-    const current = items[index];
     const move = (direction: number) => setIndex((previous) => (previous + direction + items.length) % items.length);
+    if (!items || items.length === 0) return null;
+    const current = items[index] ?? items[0];
     return <div>
         <div className={styles.galleryHero}>
             <button type="button" className={styles.galleryImage} ref={imageButton} onClick={() => dialog.current?.showModal()} aria-label={actualUnitMedia ? "Enlarge unit image" : "Enlarge project image"}>
