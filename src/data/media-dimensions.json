@@ -1,7 +1,111 @@
 {
+    "/events/lake-view-groundbreaking-ceremony.jpg": {
+        "width": 1086,
+        "height": 1448
+    },
     "/projects/islamabad-panorama.jpg": {
         "width": 2052,
         "height": 1107
+    },
+    "/projects/lake-view-apartments-bath.jpg": {
+        "width": 418,
+        "height": 470
+    },
+    "/projects/lake-view-apartments-bedroom.jpg": {
+        "width": 1122,
+        "height": 472
+    },
+    "/projects/lake-view-apartments-building.jpg": {
+        "width": 549,
+        "height": 794
+    },
+    "/projects/lake-view-apartments-corridors.jpg": {
+        "width": 1122,
+        "height": 472
+    },
+    "/projects/lake-view-apartments-cover.jpg": {
+        "width": 1123,
+        "height": 794
+    },
+    "/projects/lake-view-apartments-entrance.jpg": {
+        "width": 529,
+        "height": 396
+    },
+    "/projects/lake-view-apartments-exterior.jpg": {
+        "width": 1123,
+        "height": 794
+    },
+    "/projects/lake-view-apartments-floor-first.jpg": {
+        "width": 1019,
+        "height": 1460
+    },
+    "/projects/lake-view-apartments-floor-ground.jpg": {
+        "width": 906,
+        "height": 1437
+    },
+    "/projects/lake-view-apartments-floor-lower-ground.jpg": {
+        "width": 906,
+        "height": 1437
+    },
+    "/projects/lake-view-apartments-floor-second-fifth.jpg": {
+        "width": 906,
+        "height": 1437
+    },
+    "/projects/lake-view-apartments-floor-sixth.jpg": {
+        "width": 906,
+        "height": 1437
+    },
+    "/projects/lake-view-apartments-kitchen.jpg": {
+        "width": 705,
+        "height": 472
+    },
+    "/projects/lake-view-apartments-living.jpg": {
+        "width": 1122,
+        "height": 472
+    },
+    "/projects/lake-view-apartments-map.jpg": {
+        "width": 571,
+        "height": 302
+    },
+    "/projects/lake-view-apartments-office-1.jpg": {
+        "width": 435,
+        "height": 341
+    },
+    "/projects/lake-view-apartments-office-2.jpg": {
+        "width": 435,
+        "height": 273
+    },
+    "/projects/lake-view-apartments-office-3.jpg": {
+        "width": 436,
+        "height": 242
+    },
+    "/projects/lake-view-apartments-reception.jpg": {
+        "width": 529,
+        "height": 396
+    },
+    "/projects/lake-view-apartments-retail-1.jpg": {
+        "width": 436,
+        "height": 267
+    },
+    "/projects/lake-view-apartments-retail-2.jpg": {
+        "width": 436,
+        "height": 344
+    },
+    "/projects/lake-view-apartments-retail-3.jpg": {
+        "width": 435,
+        "height": 287
+    },
+    "/projects/lake-view-apartments-studio-1.jpg": {
+        "width": 436,
+        "height": 251
+    },
+    "/projects/lake-view-apartments-studio-2.jpg": {
+        "width": 436,
+        "height": 279
+    },
+    "/projects/lake-view-apartments-studio-3.jpg": {
+        "width": 435,
+        "height": 264
     },
     "/projects/rahat-associates-logo.jpg": {
         "width": 125,

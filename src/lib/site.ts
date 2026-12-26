@@ -73,6 +73,7 @@ export const footerNav = {
         { label: "Properties", href: "/properties" },
         { label: "Projects", href: "/projects" },
         { label: "Developers", href: "/developers" },
+        { label: "Events", href: "/events" },
         { label: "List Your Property", href: "/list-your-property" },
         { label: "Packages", href: "/packages" },
         { label: "Calculator", href: "/calculator" },

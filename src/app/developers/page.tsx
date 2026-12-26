@@ -18,6 +18,7 @@ const locations = [
     { label: "Faisal Margalla City (FMC)", href: "/projects/rahat-heights" },
     { label: "Bahria Enclave", href: "/projects/smart-one-heights-2" },
     { label: "Kharian", href: "/projects/rahat-heights-ii" },
+    { label: "Top City 1", href: "/projects/lake-view-apartments" },
 ];
 
 export default function DevelopersPage() {
@@ -48,7 +49,7 @@ export default function DevelopersPage() {
         </div></section>
 
         <section className={styles.coverage} aria-label="Developer locations"><div className="rh-container"><div className={styles.coveragePanel}>
-            <div className={styles.coverageCopy}><p className={styles.eyebrow}>Our Developer Coverage</p><h2>Where Our<br />Developers Build.</h2><p>Our listed projects span Islamabad and Kharian, bringing together residential and commercial spaces across three locations.</p><dl className={styles.coverageStats}><div><dd>{new Set(projects.map((project) => project.area)).size}</dd><dt>Key Locations</dt></div><div><dd>{projects.length}</dd><dt>Listed Projects</dt></div><div><dd>{developers.length}</dd><dt>Listed Developer</dt></div></dl></div>
+            <div className={styles.coverageCopy}><p className={styles.eyebrow}>Our Developer Coverage</p><h2>Where Our<br />Developers Build.</h2><p>Our listed projects span Islamabad and Kharian, bringing together residential and commercial spaces across {new Set(projects.map((project) => project.area)).size} key locations — from Bahria Enclave and Faisal Margalla City to Top City 1 and Grand City.</p><dl className={styles.coverageStats}><div><dd>{new Set(projects.map((project) => project.area)).size}</dd><dt>Key Locations</dt></div><div><dd>{projects.length}</dd><dt>Listed Projects</dt></div><div><dd>{developers.length}</dd><dt>Listed Developer</dt></div></dl></div>
             <div className={styles.coverageMap}><iframe title="Regional map of Islamabad and surrounding developer locations" src="https://www.google.com/maps?q=Islamabad,Pakistan&z=8&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /><div className={styles.mapBadge}><ChartNoAxesColumnIncreasing size={22} /><span>Projects across<br />Islamabad & Kharian</span></div><nav className={styles.locationLinks} aria-label="Projects by location">{locations.map((location) => <Link key={location.label} href={location.href}><MapPin size={15} />{location.label}<ArrowUpRight size={12} /></Link>)}</nav></div>
         </div></div></section>
 

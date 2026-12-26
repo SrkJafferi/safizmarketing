@@ -52,15 +52,15 @@ export default async function PropertiesPage({ searchParams }: {
     const count = (test: (unit: (typeof propertyUnits)[number]) => boolean) => purposeUnits.filter(test).length;
     const typeLabels: Record<string, string> = { apartment: "Apartments", shop: "Shops", office: "Offices", "shop-office": "Shops / Offices" };
     const options: DirectoryOptions = {
-        cities: Array.from(new Set([...allProjects.map((p) => p.city), ...extraCities])).map((city) => ({ value: city, label: city, count: count((u) => (getProject(u.projectId)?.city ?? u.city) === city) })),
-        areas: Array.from(new Set([...allProjects.map((p) => p.area), ...extraAreas].filter(Boolean))).map((area) => ({ value: area, label: area, count: count((u) => (getProject(u.projectId)?.area ?? u.area) === area) })),
+        cities: Array.from(new Set([...allProjects.map((p) => p.city), ...extraCities])).map((city) => ({ value: city, label: city, count: count((u) => (getProject(u.projectId)?.city ?? u.city) === city) })).filter((o) => o.count > 0),
+        areas: Array.from(new Set([...allProjects.map((p) => p.area), ...extraAreas].filter(Boolean))).map((area) => ({ value: area, label: area, count: count((u) => (getProject(u.projectId)?.area ?? u.area) === area) })).filter((o) => o.count > 0),
         categories: PROPERTY_CATEGORIES.map((c) => ({
             value: c.id,
             label: c.shortLabel,
             count: allUnits.filter((u) => u.propertyCategory === c.id || (c.id === "airbnb" && /air\s*bnb/i.test(u.notes ?? "")) || (c.id === "penthouse" && /penthouse/i.test(u.category)) || ((c.id === "shop" || c.id === "office" || c.id === "shop-office" || c.id === "apartment") && u.type === c.id)).length,
         })).filter((o) => o.count > 0 || ["house", "apartment", "airbnb", "villa", "penthouse", "plot", "shop", "office"].includes(o.value)),
         types: [...Array.from(new Set(purposeUnits.map((u) => u.type))).map((type) => ({ value: type, label: typeLabels[type] ?? type, count: count((u) => u.type === type) })), { value: "commercial", label: "Commercial", count: count((u) => u.type !== "apartment") }],
-        projects: allProjects.map((p) => ({ value: p.id, label: p.name, count: count((u) => u.projectId === p.id) })),
+        projects: allProjects.map((p) => ({ value: p.id, label: p.name, count: count((u) => u.projectId === p.id) })).filter((o) => o.count > 0),
         developers: developers.map((d) => ({ value: d.id, label: d.name, count: count((u) => getProject(u.projectId)?.developerId === d.id) })),
         floors: Array.from(new Set(purposeUnits.map((u) => u.floor).filter(Boolean))),
         bedrooms: Array.from(new Set(purposeUnits.filter((u) => u.bedrooms).map((u) => String(u.bedrooms)))),

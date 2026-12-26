@@ -1,0 +1,128 @@
+.ribbon {
+    background: linear-gradient(100deg, #f3e7cf 0%, #fbf5e9 48%, #f0dfc0 100%);
+    border-bottom: 1px solid #e5d3b2;
+    border-top: 1px solid #e9dcc5;
+}
+.inner {
+    width: min(1280px, 88%);
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: 22px 30px;
+    flex-wrap: wrap;
+    padding: 16px 0;
+}
+.lead {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+}
+.icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #041b2b;
+    color: #e2bd6c;
+    flex-shrink: 0;
+}
+.eyebrow {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+    text-transform: uppercase;
+    color: #9a7433;
+    line-height: 1.4;
+}
+.title {
+    margin-top: 3px;
+    font-family: var(--font-bodoni-moda), Georgia, serif;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.3px;
+    color: #041b2b;
+}
+.title span {
+    color: #b58b3c;
+    padding: 0 2px;
+}
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #4e5d68;
+}
+.meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.5;
+}
+.meta svg {
+    color: #a87d2f;
+    flex-shrink: 0;
+}
+.tail {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.tail > span {
+    color: #3f4f5a;
+}
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 10px 17px;
+    border-radius: 11px;
+    background: #041b2b;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    transition: background 0.2s ease;
+}
+.button:hover {
+    background: #123a52;
+}
+.button svg {
+    color: #e2bd6c;
+}
+@media (max-width: 1080px) {
+    .tail {
+        margin-left: 0;
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+@media (max-width: 640px) {
+    .inner {
+        gap: 14px;
+        padding: 15px 0;
+    }
+    .title {
+        font-size: 18px;
+    }
+    .meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+        padding-left: 55px;
+    }
+    .tail {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 11px;
+    }
+}

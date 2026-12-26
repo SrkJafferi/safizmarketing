@@ -33,6 +33,27 @@ import { RotatingHeroText } from "./rotating-hero-text";
 import { FeaturedPropertyCarousel } from "./featured-property-carousel";
 import { CurrentInventoryCard } from "./current-inventory-card";
 import { HomeSearch } from "./home-search";
+import { EventSpotlight } from "@/components/events/event-spotlight";
+import { getUpcomingEvents } from "@/data/events";
+
+const projectCardMeta: Record<string, { badge: string; types: string }> = {
+    "lake-view-apartments": {
+        badge: "New Launch · Top City 1",
+        types: "Furnished Studios · Offices · Commercial",
+    },
+    "smart-one-heights-2": {
+        badge: "Mixed Use",
+        types: "Shops · Offices · Apartments",
+    },
+    "rahat-heights": {
+        badge: "Residential & Commercial",
+        types: "Shops · 1, 2 & 3 Bed Apartments",
+    },
+    "rahat-heights-ii": {
+        badge: "Residential & Commercial",
+        types: "Shops · Offices · 1 & 2 Bed Apartments",
+    },
+};
 
 const benefits = [
     {
@@ -123,7 +144,20 @@ export function MarketplaceHome({
             ...propertyUnits.map((u) => u.city).filter((c): c is string => Boolean(c)),
         ]),
     );
-    const homeProjectOptions = projects.map((p) => ({ id: p.id, name: p.name }));
+    const homeProjectOptions = projects
+        .filter((project) =>
+            propertyUnits.some((unit) => unit.projectId === project.id),
+        )
+        .map((p) => ({ id: p.id, name: p.name }));
+    const homeProjects = [...projects].sort(
+        (a, b) =>
+            Number(b.id === "lake-view-apartments") -
+            Number(a.id === "lake-view-apartments"),
+    );
+    const developerImage =
+        projects.find((project) => project.id === "lake-view-apartments") ??
+        projects[2];
+    const upcomingEvent = getUpcomingEvents()[0];
     return (
         <div className="reference-home">
             <section className="rh-hero">
@@ -187,50 +221,59 @@ export function MarketplaceHome({
                         </div>
                     </div>
                     <div className="rh-project-grid">
-                        {projects.map((p, i) => (
-                            <article className="rh-project-card" key={p.id}>
-                                <Image
-                                    src={p.cover.src}
-                                    alt={p.cover.alt}
-                                    fill
-                                    sizes={i === 0 ? "42vw" : "28vw"}
-                                    className="rh-project-image"
-                                />
-                                <span className="rh-badge">
-                                    {i === 0
-                                        ? "Mixed Use"
-                                        : "Residential & Commercial"}
-                                </span>
-                                <div className="rh-project-card-content">
-                                    <h3>
-                                        <Link href={`/projects/${p.slug}`}>
-                                            {p.name}
+                        {homeProjects.map((p) => {
+                            const meta = projectCardMeta[p.id] ?? {
+                                badge: p.featured ? "Featured Project" : p.projectType,
+                                types: p.categories.join(" · "),
+                            };
+                            return (
+                                <article className="rh-project-card" key={p.id}>
+                                    <Image
+                                        src={p.cover.src}
+                                        alt={p.cover.alt}
+                                        fill
+                                        sizes="(min-width: 1000px) 46vw, 92vw"
+                                        className="rh-project-image"
+                                    />
+                                    <span className="rh-badge">{meta.badge}</span>
+                                    <div className="rh-project-card-content">
+                                        <h3>
+                                            <Link href={`/projects/${p.slug}`}>
+                                                {p.name}
+                                            </Link>
+                                        </h3>
+                                        <p className="rh-project-location">
+                                            <MapPin />
+                                            {p.address}
+                                        </p>
+                                        <p className="rh-project-types">
+                                            <Grid2X2 />
+                                            {meta.types}
+                                        </p>
+                                        <Link
+                                            className="rh-button"
+                                            href={`/projects/${p.slug}`}
+                                        >
+                                            Explore Project <ArrowRight />
                                         </Link>
-                                    </h3>
-                                    <p className="rh-project-location">
-                                        <MapPin />
-                                        {p.address}
-                                    </p>
-                                    <p className="rh-project-types">
-                                        <Grid2X2 />
-                                        {i === 0
-                                            ? "Shops · Offices · Apartments"
-                                            : i === 1
-                                              ? "Shops · 1, 2 & 3 Bed Apartments"
-                                              : "Shops · Offices · 1 & 2 Bed Apartments"}
-                                    </p>
-                                    <Link
-                                        className="rh-button"
-                                        href={`/projects/${p.slug}`}
-                                    >
-                                        Explore Project <ArrowRight />
-                                    </Link>
-                                </div>
-                            </article>
-                        ))}
+                                    </div>
+                                </article>
+                            );
+                        })}
                     </div>
                 </div>
             </section>
+            {upcomingEvent && (
+                <section
+                    className="rh-home-event"
+                    id="home-event"
+                    aria-label={`Upcoming event: ${upcomingEvent.kind} of ${upcomingEvent.projectName}`}
+                >
+                    <div className="rh-container">
+                        <EventSpotlight event={upcomingEvent} context="home" />
+                    </div>
+                </section>
+            )}
             <section
                 className="rh-properties"
                 aria-labelledby="home-properties"
@@ -283,8 +326,8 @@ export function MarketplaceHome({
             <section className="rh-developer" aria-labelledby="home-developer">
                 <div className="rh-developer-image">
                     <Image
-                        src={projects[2].cover.src}
-                        alt={projects[2].cover.alt}
+                        src={developerImage.cover.src}
+                        alt={developerImage.cover.alt}
                         fill
                         sizes="34vw"
                     />
@@ -308,9 +351,10 @@ export function MarketplaceHome({
                         <p>
                             Rahat Associates brings together residential and
                             commercial projects in Bahria Enclave Islamabad,
-                            Faisal Margalla City and Grand City Kharian. Explore
-                            developer-supplied project material and published
-                            unit schedules, now listed on SAFIZ MARKETING.
+                            Faisal Margalla City, Grand City Kharian and Top City 1
+                            Islamabad. Explore developer-supplied project material
+                            and published unit schedules, now listed on SAFIZ
+                            MARKETING.
                         </p>
                     </div>
                     <div className="rh-developer-facts">

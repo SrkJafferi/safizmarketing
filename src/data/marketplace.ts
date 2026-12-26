@@ -36,9 +36,10 @@ export const developers: Developer[] = [
             300,
         ),
         overview:
-            "Residential and commercial projects, connected through one platform.",
+            "Residential and commercial projects across Islamabad and Kharian, connected through one platform.",
         description: [
-            "Rahat Associates is an estate and building company whose supplied portfolio includes mixed-use projects in Bahria Enclave, Faisal Margalla City and Grand City, Kharian.",
+            "Rahat Associates is an estate and building company founded in 2012 in Islamabad by Syed Amir Ali Shah. Beginning as a brokerage and moving into development in 2017, the company has delivered residential and commercial projects including Rahat Arcade, Rahat Heights FMC, Rahat Homes, Rahat Villas, Smart One Heights, Smart One Heights II, Rahat Heights II and Hunza House.",
+            "Its listed portfolio spans Bahria Enclave, Faisal Margalla City, Grand City Kharian and Top City 1, Islamabad — where the new lakeside Lake View Apartments brings furnished serviced studios, offices and commercial spaces together beside a 73.5 Kanal lake.",
             "As the first developer onboarded to SAFIZ MARKETING, Rahat Associates brings shops, offices and apartments to the platform. Browse each project and its developer-supplied material, then speak to SAFIZ MARKETING for current details.",
         ],
     },
@@ -223,6 +224,103 @@ export const projects: Project[] = [
             note: "Paired and grouped unit references are retained as printed. Figures apply to the published row; they are not summed across the group. The third to sixth floor schedule retains references 301–306 without inventing references for other floors.",
         },
         brochure: "/documents/rahat-heights-ii-brochure.pdf",
+        featured: true,
+    },
+    {
+        id: "lake-view-apartments",
+        slug: "lake-view-apartments",
+        developerId: "rahat-associates",
+        name: "Lake View Apartments",
+        city: "Islamabad",
+        area: "Top City 1",
+        address: "Plot No. 27, Block C, Top City 1, Islamabad",
+        projectType: "Mixed-use",
+        categories: ["Furnished studio apartments", "Offices", "Commercial spaces"],
+        overview: "Live Where the View Lives with You.",
+        description: [
+            "Set beside the water in Top City 1, Islamabad, Lake View Apartments by Rahat Associates brings fully furnished serviced studio apartments, non-furnished offices and commercial spaces together at a single address — planned for modern living comfort and lasting value.",
+            "The G+6 building faces a 73.5 Kanal lake, green area and food court, with Srinagar Highway two minutes away, the Lahore–Peshawar Motorway three minutes away and Islamabad International Airport a five-minute drive. Six studio types are served by a 24-hour lift, security, housekeeping, room service, high-speed internet and airport pick-and-drop.",
+            "The groundbreaking ceremony takes place on Monday, 28 December 2026 at 2:00 PM at the project site. Pricing and structured payment plans are available on request through SAFIZ MARKETING.",
+        ],
+        cover: media(
+            "/projects/lake-view-apartments-cover.jpg",
+            "Lake View Apartments by Rahat Associates — lakeside exterior render, Top City 1, Islamabad",
+        ),
+        gallery: [
+            media(
+                "/projects/lake-view-apartments-exterior.jpg",
+                "Lake View Apartments exterior at dusk — G+6 lakeside building in Top City 1",
+            ),
+            media(
+                "/projects/lake-view-apartments-living.jpg",
+                "Living area concept — open-plan lounge and dining with lake-facing glazing",
+            ),
+            media(
+                "/projects/lake-view-apartments-bedroom.jpg",
+                "Bedroom concept — warm neutral palette with soft drapery and city views",
+            ),
+            media(
+                "/projects/lake-view-apartments-kitchen.jpg",
+                "Kitchen concept — stone worktops, integrated appliances and brass detailing",
+            ),
+            media(
+                "/projects/lake-view-apartments-bath.jpg",
+                "Bathroom concept — backlit mirror, marble finish and walk-in shower",
+            ),
+            media(
+                "/projects/lake-view-apartments-corridors.jpg",
+                "Building corridor concept — warm wood, stone, brass and soft neutrals",
+            ),
+            media(
+                "/projects/lake-view-apartments-reception.jpg",
+                "Reception and concierge concept with Lake View Apartments brass signage",
+            ),
+            media(
+                "/projects/lake-view-apartments-entrance.jpg",
+                "Main entrance concept with valet parking and Lake View Apartments signage",
+            ),
+        ],
+        floorPlans: [
+            media(
+                "/projects/lake-view-apartments-floor-lower-ground.jpg",
+                "Lower ground floor plan — commercial spaces L.G-01 to L.G-06 · 2,700 sq ft",
+            ),
+            media(
+                "/projects/lake-view-apartments-floor-ground.jpg",
+                "Ground floor plan — commercial spaces G-01 to G-06 · 2,700 sq ft",
+            ),
+            media(
+                "/projects/lake-view-apartments-floor-first.jpg",
+                "First floor plan — non-furnished offices 101–105 · 2,832.31 sq ft",
+            ),
+            media(
+                "/projects/lake-view-apartments-floor-second-fifth.jpg",
+                "Second to fifth floor plan — furnished studios 201–206 · 2,819.3 sq ft",
+            ),
+            media(
+                "/projects/lake-view-apartments-floor-sixth.jpg",
+                "Sixth floor plan — furnished studios 601–606 · 2,828.50 sq ft",
+            ),
+        ],
+        locationMap: media(
+            "/projects/lake-view-apartments-map.jpg",
+            "Lake View Apartments location map — Plot No. 27, Block C, Top City 1, Islamabad",
+        ),
+        amenities: [
+            "Fully furnished serviced apartments",
+            "Fully managed by the company",
+            "Security cameras",
+            "Smoke & heat detectors",
+            "24-hour lift",
+            "Housekeeping",
+            "Room service",
+            "Emergency stairs",
+            "Wide stairs",
+            "High-speed internet",
+            "Water & electricity",
+            "Airport pick & drop",
+        ],
+        brochure: "/documents/lake-view-apartments-brochure.pdf",
         featured: true,
     },
 ];

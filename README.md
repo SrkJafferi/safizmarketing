@@ -14,7 +14,11 @@ Property discovery marketplace built with Next.js App Router, TypeScript and Tai
 
 `src/types/marketplace.ts` defines Developer, Project, PropertyUnit and Media. `src/data/marketplace.ts` supplies the local catalogue and relationship queries. Components consume this data rather than embedding project records. `src/lib/marketplace-search.ts` implements URL-driven city, property type, project, developer, bedroom, price, keyword and sort filters.
 
-Rahat Associates is the first onboarded developer. Three projects are listed: Smart One Heights 2 (Bahria Enclave, Islamabad), Rahat Heights (Faisal Margalla City / adjacent B-17), and Rahat Heights II (Grand City, Kharian).
+Rahat Associates is the first onboarded developer. Four projects are listed: Smart One Heights 2 (Bahria Enclave, Islamabad), Rahat Heights (Faisal Margalla City / adjacent B-17), Rahat Heights II (Grand City, Kharian), and Lake View Apartments (Plot No. 27, Block C, Top City 1, Islamabad).
+
+Lake View Apartments is an editorial project defined in `src/data/marketplace.ts` and presented through a dedicated page (`src/components/marketplace/lake-view-project.tsx`) using content from the supplied brochure (`public/documents/lake-view-apartments-brochure.pdf`). `getLiveProjects()` merges static editorial projects that are not yet present in Supabase, so the project ships with the codebase while still allowing a matching database row to take precedence. Pricing is not published in the brochure; the page routes pricing, payment-plan and availability enquiries to SAFIZ MARKETING.
+
+Developer events live in `src/data/events.ts`. The Lake View Apartments Groundbreaking Ceremony (Monday, 28 December 2026, 2:00 PM, Plot No. 27, Block C, Top City 1, Islamabad) is surfaced on the homepage, the project page, the Rahat Associates developer profile, `/events`, and `/events/lake-view-groundbreaking-ceremony`, with a countdown, calendar file (`public/events/lake-view-groundbreaking-ceremony.ics`), map and share actions.
 
 The supplied Smart One Heights 2 price list contains 17 rows, with 30% down payment and 8 quarterly installments. The Rahat Heights II 2025 financial plan contains 48 schedule rows, with 25% down payment and 10 quarterly installments. Paired/grouped references remain together. The third-to-sixth-floor schedule retains the printed 301–306 references. Smart One P-01 size is unknown. G-01's fractional installment is preserved. Rahat Heights has no supplied unit price list.
 

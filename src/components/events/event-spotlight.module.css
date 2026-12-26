@@ -1,0 +1,313 @@
+.spotlight {
+    position: relative;
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 54px;
+    align-items: center;
+    padding: 46px;
+    border-radius: 26px;
+    background: linear-gradient(135deg, #041b2b 0%, #0a2b3f 58%, #10364b 100%);
+    color: #fff;
+    overflow: hidden;
+    box-shadow: 0 30px 70px -30px rgba(4, 27, 43, 0.55);
+}
+.embedded {
+    border-radius: 22px;
+}
+.glow {
+    position: absolute;
+    top: -180px;
+    right: -120px;
+    width: 520px;
+    height: 520px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(213, 163, 58, 0.24), transparent 68%);
+    pointer-events: none;
+}
+.glow::after {
+    content: "";
+    position: absolute;
+    bottom: -420px;
+    left: -640px;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(213, 163, 58, 0.12), transparent 70%);
+}
+.posterColumn {
+    position: relative;
+    z-index: 1;
+}
+.poster {
+    position: relative;
+    display: block;
+    aspect-ratio: 3 / 4;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(226, 189, 108, 0.55);
+    box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.65);
+    background: #0b2b3d;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+.poster:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 30px 60px -18px rgba(0, 0, 0, 0.75);
+}
+.posterImage {
+    object-fit: cover;
+}
+.posterTag {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: rgba(4, 27, 43, 0.82);
+    border: 1px solid rgba(226, 189, 108, 0.5);
+    color: #f0cf85;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    backdrop-filter: blur(8px);
+}
+.posterCaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 15px;
+    padding: 0 4px;
+    font-size: 11px;
+    color: #a9bac6;
+}
+.posterCaption strong {
+    color: #e2bd6c;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+}
+.content {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+}
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(226, 189, 108, 0.42);
+    background: rgba(226, 189, 108, 0.1);
+    color: #f0cf85;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+    text-transform: uppercase;
+    line-height: 1.4;
+}
+.badgeDot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #e2bd6c;
+    box-shadow: 0 0 0 4px rgba(226, 189, 108, 0.18);
+    flex-shrink: 0;
+}
+.eyebrow {
+    margin-top: 22px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2.6px;
+    text-transform: uppercase;
+    color: #a9bac6;
+}
+.title {
+    margin-top: 10px;
+    font-family: var(--font-bodoni-moda), Georgia, serif;
+    font-size: clamp(36px, 3.6vw, 54px);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -1.2px;
+    color: #fff;
+}
+.title em {
+    color: #e2bd6c;
+    font-style: italic;
+    font-weight: 500;
+}
+.subtitle {
+    margin-top: 12px;
+    font-family: var(--font-bodoni-moda), Georgia, serif;
+    font-size: clamp(19px, 1.7vw, 25px);
+    font-style: italic;
+    line-height: 1.3;
+    color: #e9dfca;
+}
+.subtitle span {
+    color: #d5a33a;
+    font-style: normal;
+    padding: 0 4px;
+}
+.summary {
+    margin-top: 16px;
+    max-width: 640px;
+    font-size: 13px;
+    line-height: 1.85;
+    color: #c3d1da;
+}
+.meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 26px;
+    margin-top: 26px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.meta > div {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    min-width: 0;
+}
+.meta svg {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: #e2bd6c;
+}
+.meta dt {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: #8fa3b1;
+}
+.meta dd {
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.55;
+    color: #f2f5f7;
+}
+.meta dd small {
+    display: block;
+    margin-top: 2px;
+    font-size: 10px;
+    font-weight: 500;
+    color: #a9bac6;
+}
+.countdownRow {
+    margin-top: 24px;
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 26px;
+}
+.goldButton,
+.outlineButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 12px 20px;
+    border-radius: 11px;
+    font-size: 12px;
+    font-weight: 800;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.goldButton {
+    background: linear-gradient(105deg, #d5aa51, #e8c987);
+    color: #041b2b;
+}
+.goldButton:hover {
+    background: #f0d08d;
+}
+.outlineButton {
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    color: #fff;
+}
+.outlineButton:hover {
+    border-color: #e2bd6c;
+    background: rgba(226, 189, 108, 0.1);
+}
+.textLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 4px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #e2bd6c;
+}
+.textLink:hover {
+    color: #f3d796;
+}
+.foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 22px;
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 11px;
+}
+.foot a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #b9c8d2;
+    font-weight: 600;
+}
+.foot a:hover {
+    color: #fff;
+}
+.foot svg {
+    color: #e2bd6c;
+}
+@media (max-width: 1080px) {
+    .spotlight {
+        grid-template-columns: 280px minmax(0, 1fr);
+        gap: 36px;
+        padding: 34px;
+    }
+}
+@media (max-width: 860px) {
+    .spotlight {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 30px;
+        padding: 28px 22px 26px;
+        border-radius: 20px;
+    }
+    .posterColumn {
+        width: min(320px, 100%);
+        margin-inline: auto;
+    }
+    .meta {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .content {
+        text-align: left;
+    }
+}
+@media (max-width: 480px) {
+    .actions {
+        align-items: stretch;
+    }
+    .goldButton,
+    .outlineButton {
+        width: 100%;
+    }
+    .textLink {
+        margin-left: 0;
+    }
+}

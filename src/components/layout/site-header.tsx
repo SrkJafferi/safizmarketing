@@ -49,6 +49,7 @@ export function SiteHeader() {
         pathname === "/contact" ||
         pathname.startsWith("/developers") ||
         pathname === "/calculator" ||
+        pathname.startsWith("/events") ||
         pathname === "/list-your-property" ||
         pathname === "/packages" ||
         pathname === "/auth";

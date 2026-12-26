@@ -14,15 +14,30 @@ export function pageMetadata({
     description,
     path,
     absoluteTitle = false,
+    image,
+    imageAlt,
+    imageWidth,
+    imageHeight,
 }: {
     title: string;
     description: string;
     path: string;
     absoluteTitle?: boolean;
+    image?: string;
+    imageAlt?: string;
+    imageWidth?: number;
+    imageHeight?: number;
 }): Metadata {
     const url = new URL(path, site.url).href;
     const fullTitle = absoluteTitle ? title : `${title} | ${seoSite.name}`;
-    const image = new URL(seoSite.ogImage, site.url).href;
+    const imageUrl = new URL(image ?? seoSite.ogImage, site.url).href;
+    const imageData = {
+        url: imageUrl,
+        width: image ? (imageWidth ?? 1200) : seoSite.ogWidth,
+        height: image ? (imageHeight ?? 630) : seoSite.ogHeight,
+        alt: imageAlt ?? seoSite.ogAlt,
+        type: image?.endsWith(".png") ? "image/png" : "image/jpeg",
+    };
     return {
         title: absoluteTitle ? { absolute: title } : title,
         description,
@@ -34,13 +49,13 @@ export function pageMetadata({
             url,
             title: fullTitle,
             description,
-            images: [{ url: image, width: seoSite.ogWidth, height: seoSite.ogHeight, alt: seoSite.ogAlt, type: "image/jpeg" }],
+            images: [imageData],
         },
         twitter: {
             card: "summary_large_image",
             title: fullTitle,
             description,
-            images: [{ url: image, alt: seoSite.ogAlt }],
+            images: [{ url: imageData.url, alt: imageData.alt }],
         },
     };
 }

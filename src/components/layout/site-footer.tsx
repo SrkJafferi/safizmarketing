@@ -3,6 +3,7 @@ import Image from "next/image";
 import {
     Building2,
     Calculator,
+    CalendarDays,
     FileText,
     House,
     HousePlus,
@@ -30,6 +31,7 @@ export function SiteFooter() {
     const companyLinks = [
         { label: "About", href: "/about" },
         { label: "Contact", href: "/contact" },
+        { label: "Events", href: "/events" },
         { label: "Packages", href: "/packages" },
         { label: "List Your Property", href: "/list-your-property" },
         { label: "Buyer Portal", href: "/buyer" },
@@ -45,6 +47,7 @@ export function SiteFooter() {
         },
         { label: "Faisal Margalla City (FMC)", href: "/projects/rahat-heights" },
         { label: "Kharian", href: "/properties?city=Kharian" },
+        { label: "Top City 1", href: "/projects/lake-view-apartments" },
     ];
     return (
         <footer className="reference-home-footer">
@@ -139,11 +142,14 @@ function FooterMenuLink({ href, label }: { href: string; label: string }) {
     const Icon =
         href.includes("city=") ||
         href.includes("project=") ||
-        href === "/projects/rahat-heights"
+        href === "/projects/rahat-heights" ||
+        href === "/projects/lake-view-apartments"
             ? MapPin
             : href === "/"
               ? House
-              : href === "/calculator"
+              : href === "/events"
+                ? CalendarDays
+                : href === "/calculator"
                 ? Calculator
                 : href === "/developers"
                   ? Users

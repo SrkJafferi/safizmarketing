@@ -149,7 +149,14 @@ export const getLiveProjects = cache(async (): Promise<Project[]> => {
             .order("featured", { ascending: false })
             .order("created_at", { ascending: true });
         if (error || !data || data.length === 0) return staticProjects;
-        return (data as ProjectRow[]).map(mapProject);
+        const live = (data as ProjectRow[]).map(mapProject);
+        // Editorial projects that ship with the codebase stay visible even before
+        // they are mirrored into the database; a matching DB row takes precedence.
+        const liveIds = new Set(live.map((project) => project.id));
+        return [
+            ...live,
+            ...staticProjects.filter((project) => !liveIds.has(project.id)),
+        ];
     } catch {
         return staticProjects;
     }

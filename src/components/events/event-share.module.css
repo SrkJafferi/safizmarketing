@@ -1,0 +1,53 @@
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 11px;
+}
+.whatsapp,
+.copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 12px 19px;
+    border-radius: 11px;
+    font-size: 12px;
+    font-weight: 800;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.whatsapp {
+    background: #041b2b;
+    color: #fff;
+    border: 0;
+    cursor: pointer;
+}
+.whatsapp:hover {
+    background: #123a52;
+}
+.whatsapp svg {
+    color: #e2bd6c;
+}
+.copy {
+    border: 1px solid #cbb98f;
+    background: transparent;
+    color: #041b2b;
+    cursor: pointer;
+}
+.copy:hover {
+    background: #fff;
+    border-color: #041b2b;
+}
+.copy svg {
+    color: #a57c2f;
+}
+@media (max-width: 480px) {
+    .actions {
+        width: 100%;
+    }
+    .whatsapp,
+    .copy {
+        flex: 1;
+        white-space: nowrap;
+    }
+}

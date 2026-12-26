@@ -14,10 +14,12 @@ export function MediaGallery({
     items,
     label = "Project gallery",
     plans = false,
+    showTitles = false,
 }: {
     items: Media[];
     label?: string;
     plans?: boolean;
+    showTitles?: boolean;
 }) {
     const dialog = useRef<HTMLDialogElement>(null);
     const trigger = useRef<HTMLButtonElement | null>(null);
@@ -56,7 +58,7 @@ export function MediaGallery({
                         />
                         <span>
                             <Expand size={15} />
-                            {plans ? item.alt : `View ${i + 1}`}
+                            {plans || showTitles ? item.alt : `View ${i + 1}`}
                         </span>
                     </button>
                 ))}

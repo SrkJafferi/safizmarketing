@@ -5,6 +5,7 @@ Project covers, galleries, floor plans and location material in `public/projects
 - Smart One Heights 2: `reference/Smart One Hight re size (1).pdf`
 - Rahat Heights: `reference/Brochure.pdf`
 - Rahat Heights II: `reference/Brochure RH2 PLOT # 11 final.pdf`
+- Lake View Apartments: supplied `LAKE VIEW APARTMENTS brochure.pdf` (published as `public/documents/lake-view-apartments-brochure.pdf`); renders and floor plans are extracted from the supplied brochure, and the groundbreaking ceremony poster is the developer-supplied invitation artwork published at `public/events/lake-view-groundbreaking-ceremony.jpg`
 - Rahat Associates logo: the developer's supplied 2025 financial plan
 - SAFIZMARKETING: `reference/logo.avif`, copied unchanged to `public/brand/safizmarketing-official.avif`
 

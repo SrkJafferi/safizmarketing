@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { developers, projects as staticProjects, propertyUnits as staticUnits } from "@/data/marketplace";
+import { events } from "@/data/events";
 import { getLiveProjects, getLiveProperties } from "@/lib/db/marketplace";
 import { site } from "@/lib/site";
 
@@ -21,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         "/properties?purpose=rent",
         "/projects",
         "/developers",
+        "/events",
         "/packages",
         "/calculator",
         "/list-your-property",
@@ -30,6 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         "/terms",
         ...projects.map((p) => `/projects/${p.slug}`),
         ...developers.map((d) => `/developers/${d.slug}`),
+        ...events.map((event) => `/events/${event.slug}`),
         ...propertyUnits.map((u) => `/properties/${u.slug}`),
     ];
 

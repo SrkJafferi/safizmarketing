@@ -10,6 +10,7 @@ import { RahatHeightsFeatures } from "@/components/marketplace/rahat-heights-fea
 import { projectWhatsappLink } from "@/lib/whatsapp";
 import { breadcrumbJsonLd, jsonLdScript, pageMetadata } from "@/lib/seo";
 import { PropertyDetailActions } from "@/components/marketplace/property-detail-actions";
+import { LakeViewProject } from "@/components/marketplace/lake-view-project";
 import { getLiveProjectBySlug, getLiveProjectUnits } from "@/lib/db/marketplace";
 import styles from "@/components/marketplace/project-detail.module.css";
 export const dynamic = "force-dynamic";
@@ -34,6 +35,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         description: [],
     };
     const units = await getLiveProjectUnits(project.id);
+    if (project.id === "lake-view-apartments") {
+        return <LakeViewProject project={project} developer={developer} units={units} />;
+    }
     const plan = project.paymentPlan;
     const whatsapp = projectWhatsappLink(project);
     const categories = [

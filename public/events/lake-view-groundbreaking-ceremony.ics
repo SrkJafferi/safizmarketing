@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//SAFIZ MARKETING//Lake View Apartments Groundbreaking Ceremony//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:lake-view-groundbreaking-ceremony-20261228@safizmarketing.com
+DTSTAMP:20261226T000000Z
+DTSTART:20261228T090000Z
+DTEND:20261228T110000Z
+SUMMARY:Groundbreaking Ceremony - The Lake View Apartments
+LOCATION:Plot No. 27\, Block C\, Top City 1\, Islamabad
+DESCRIPTION:You are cordially invited to the groundbreaking ceremony of The
+  Lake View Apartments by Rahat Associates.\nChief Guest: Mr. Ghulam Yasin\,
+  Executive Director\, Top City 1\nTime: 2:00 PM (PKT)\nInvitation enquiries
+ : 0333 5551377\nhttps://www.safizmarketing.com/events/lake-view-groundbreak
+ ing-ceremony
+URL:https://www.safizmarketing.com/events/lake-view-groundbreaking-ceremony
+ORGANIZER;CN=Rahat Associates:mailto:sales@rahatassociates.com.pk
+END:VEVENT
+END:VCALENDAR
